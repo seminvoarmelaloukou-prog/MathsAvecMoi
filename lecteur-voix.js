@@ -168,9 +168,9 @@
   /* ------------------------------------------------------------------ */
   var CSS = [
     ".cfl *{box-sizing:border-box}",
-    ".cfl-fab{position:fixed;left:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:900;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#2c3e8c);border-radius:999px;background:var(--card,#fff);color:var(--ink,#2c3e8c);font:inherit;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}",
+    ".cfl-fab{position:fixed;right:14px;bottom:calc(var(--cfl-bas,16px) + env(safe-area-inset-bottom,0px));z-index:900;display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:10px 18px;border:2px solid var(--ink,#2c3e8c);border-radius:999px;background:var(--card,#fff);color:var(--ink,#2c3e8c);font:inherit;font-weight:800;font-size:.95rem;line-height:1;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.18);-webkit-tap-highlight-color:transparent}",
     ".cfl-fab.on{background:var(--btn-bg,#2c3e8c);border-color:var(--btn-bg,#2c3e8c);color:var(--btn-fg,#fff)}",
-    ".cfl-barre{position:fixed;left:14px;right:14px;max-width:420px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:900;display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:2px dashed var(--ink,#2c3e8c);border-radius:14px;background:var(--paper,#f1f3fb);color:var(--text,#1b2540);box-shadow:0 2px 8px rgba(0,0,0,.18)}",
+    ".cfl-barre{position:fixed;right:14px;width:min(420px,calc(100vw - 28px));bottom:calc(var(--cfl-bas,16px) + 60px + env(safe-area-inset-bottom,0px));z-index:900;display:none;flex-wrap:wrap;align-items:center;gap:8px;padding:12px;border:2px dashed var(--ink,#2c3e8c);border-radius:14px;background:var(--paper,#f1f3fb);color:var(--text,#1b2540);box-shadow:0 2px 8px rgba(0,0,0,.18)}",
     ".cfl-barre.ouvert{display:flex}",
     ".cfl-lab{flex:1 1 100%;margin:0;font-family:Caveat,\"Segoe Print\",\"Bradley Hand\",cursive;font-weight:600;font-size:1.5rem;line-height:1.1;color:var(--ink,#2c3e8c)}",
     ".cfl-sec{min-height:44px;padding:8px 14px;border:2px solid var(--line,#b9c1e3);border-radius:999px;background:transparent;color:var(--text,#1b2540);font:inherit;font-weight:700;font-size:.9rem;cursor:pointer;-webkit-tap-highlight-color:transparent}",
@@ -230,6 +230,8 @@
     var racine = el("div", "cfl notranslate");
     racine.id = "cf-lecteur";
     racine.setAttribute("translate", "no");
+    // En bas à droite ; sur les cours de langues, juste au-dessus du bouton « Traduire »
+    racine.style.setProperty("--cfl-bas", (coursLangue || window.CF_TRAD_LANGUE) ? "76px" : "16px");
 
     fab = el("button", "cfl-fab");
     fab.type = "button";
