@@ -301,6 +301,7 @@
     var derniereSel = "", tempsSel = 0, minuteurSel = null;
     var dernier = null;            // { source, resultat, de, vers }
     var boutonVoix = null;
+    var lectureId = 0;             // invalide une lecture à voix haute dépassée
 
     try { inverse = localStorage.getItem("cf_trad_inv_" + L.code) === "1"; } catch (e) {}
 
@@ -360,29 +361,45 @@
 
     /* ---------------- voix et copie ---------------- */
     function arreterVoix() {
+      lectureId++;
       try { if (window.speechSynthesis) { window.speechSynthesis.cancel(); } } catch (e) {}
       boutonVoix = null;
     }
 
+    // Lecture par petits morceaux : une seule longue voix s'arrête d'elle-même
+    // sur Android ; on lit donc phrase après phrase, tout le texte.
     function parler(texte, langue, bouton) {
       if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
         msg("La lecture à voix haute n’est pas disponible sur cet appareil.", true);
         return;
       }
       var s = window.speechSynthesis;
-      if (s.speaking && boutonVoix === bouton) { arreterVoix(); return; }
-      s.cancel();
+      if (boutonVoix === bouton) { arreterVoix(); return; }
+      arreterVoix();
       boutonVoix = bouton;
-      setTimeout(function () {
-        var u = new SpeechSynthesisUtterance(String(texte).slice(0, 800));
+      var jeton = lectureId;
+      var morceaux = [];
+      String(texte).split(/\r?\n/).forEach(function (l) {
+        var t = l.trim();
+        if (t) { decouper(t, 170).forEach(function (m) { morceaux.push(m); }); }
+      });
+      var k = 0;
+      function suivant() {
+        if (jeton !== lectureId) { return; }
+        if (k >= morceaux.length) { boutonVoix = null; return; }
+        var u = new SpeechSynthesisUtterance(morceaux[k]);
         u.lang = langue.voix;
         u.rate = 0.9;
+        u.onend = function () { k++; suivant(); };
         u.onerror = function (e) {
+          if (jeton !== lectureId) { return; }
           if (e && (e.error === "canceled" || e.error === "interrupted")) { return; }
           msg("La voix de cette langue n’est pas disponible sur ton appareil.", true);
+          arreterVoix();
         };
         s.speak(u);
-      }, 60);
+      }
+      setTimeout(suivant, 60);
     }
 
     function copier(texte) {

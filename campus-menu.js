@@ -29,6 +29,20 @@
     document.head.appendChild(t);
   })();
 
+  // Charge le lecteur à voix haute (lecteur-voix.js) sur les pages de cours de toutes les matières
+  (function () {
+    var pageDeCours = /\/(maths|francais|anglais|pct|svt|histoire-geographie|philosophie|eps|espagnol|allemand)\/[^\/]+/i.test(window.location.pathname);
+    if (window.CF_LECTEUR === false || !(pageDeCours || window.CF_LECTEUR === true) || window.__cfLecteur || document.querySelector('script[src*="lecteur-voix.js"]')) { return; }
+    var moi = document.currentScript;
+    if (!moi) {
+      Array.prototype.forEach.call(document.scripts, function (s) { if (/campus-menu\.js/.test(s.src)) { moi = s; } });
+    }
+    if (!moi || !moi.src) { return; }
+    var t = document.createElement("script");
+    t.src = moi.src.replace(/campus-menu\.js.*$/, "lecteur-voix.js");
+    document.head.appendChild(t);
+  })();
+
   // ---------- Menu à trois traits ----------
   var bouton = document.getElementById("burger");
   var panneau = document.getElementById("menu-principal");
