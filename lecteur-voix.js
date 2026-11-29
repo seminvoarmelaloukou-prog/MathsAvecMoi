@@ -44,6 +44,7 @@
   /* LECTURE                                                             */
   /* ------------------------------------------------------------------ */
   var morceaux = [], i = 0, etat = "stop", jeton = 0, vitesse = 1;
+  var garde = null, auto = true, relectures = 0, cacheVis = null;
   try { var v0 = parseInt(localStorage.getItem("cf_lect_vit"), 10); if (v0 >= 0 && v0 < VITESSES.length) { vitesse = v0; } } catch (e) {}
 
   var EXCLU = "script,style,noscript,nav,header,footer,button,select,textarea,input,svg,canvas,iframe,.cft,.cfl,[aria-hidden='true']";
@@ -58,15 +59,49 @@
     return document.body;
   }
 
-  // Texte visible de la zone (une leçon repliée ou masquée n'est pas lue)
+  // Un élément est masqué s'il est caché, replié (hauteur nulle) ou dans un <details> fermé.
+  // On vérifie chaque parent (résultat mémorisé) : une leçon non ouverte n'est jamais lue.
+  function masque(a) {
+    if (a.hidden) { return true; }
+    var cs = window.getComputedStyle(a);
+    if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || cs.contentVisibility === "hidden") { return true; }
+    if (cs.maxHeight === "0px") { return true; }
+    if ((cs.overflowY !== "visible" || cs.overflowX !== "visible") && a.getBoundingClientRect().height < 2) { return true; }
+    return false;
+  }
+  function visible(el) {
+    var chaine = [], a = el, res = true;
+    while (a && a.nodeType === 1) {
+      if (cacheVis.has(a)) { res = cacheVis.get(a); break; }
+      chaine.push(a);
+      if (masque(a)) { res = false; break; }
+      a = a.parentElement;
+    }
+    chaine.forEach(function (x) { cacheVis.set(x, res); });
+    return res;
+  }
+  function dansDetailsFerme(p) {
+    var d = p.closest("details");
+    while (d) {
+      if (!d.open) {
+        var sm = d.querySelector(":scope > summary");
+        if (!(sm && sm.contains(p))) { return true; }
+      }
+      d = d.parentElement ? d.parentElement.closest("details") : null;
+    }
+    return false;
+  }
+
+  // Texte de la zone, dans l'ordre, sans ce qui est masqué ou replié
   function texteVisible(racine) {
+    cacheVis = new Map();
     var w = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT, null, false);
     var out = [], dernier = null, n;
     while ((n = w.nextNode())) {
       var t = n.nodeValue.replace(/\s+/g, " ");
       if (!t.trim()) { continue; }
       var p = n.parentElement;
-      if (!p || p.closest(EXCLU) || !p.getClientRects().length) { continue; }
+      if (!p || p.closest(EXCLU) || !visible(p) || dansDetailsFerme(p)) { continue; }
       var b = p.closest(BLOCS);
       if (out.length && b !== dernier) { out.push("\n"); }
       dernier = b;
@@ -118,15 +153,32 @@
 
   function suivant(j) {
     if (j !== jeton || etat !== "lecture") { return; }
-    if (i >= morceaux.length) { arreter(); return; }
+    if (i >= morceaux.length) {
+      // Fin atteinte : si la leçon s'est allongée entre-temps (contenu chargé au défilement), on continue
+      if (auto && relectures < 6) {
+        relectures++;
+        var plus = decouper(texteDeLaLecon());
+        if (plus.length > morceaux.length && plus[0] === morceaux[0] && plus[morceaux.length - 1] === morceaux[morceaux.length - 1]) {
+          morceaux = plus; majUI(); suivant(j); return;
+        }
+      }
+      arreter();
+      return;
+    }
     var u = new SpeechSynthesisUtterance(morceaux[i]);
     u.lang = langue.voix;
     u.rate = VITESSES[vitesse].r;
     var vx = choisirVoix(langue.voix);
     if (vx) { u.voice = vx; }
-    u.onend = function () { if (j !== jeton) { return; } i++; majUI(); suivant(j); };
+    var st = { fait: false };
+    function avancer() {
+      if (st.fait || j !== jeton) { return; }
+      st.fait = true; clearTimeout(garde);
+      i++; majUI(); suivant(j);
+    }
+    u.onend = avancer;
     u.onerror = function (e) {
-      if (j !== jeton) { return; }
+      if (st.fait || j !== jeton) { return; }
       var er = e && e.error;
       if (er === "canceled" || er === "interrupted") { return; }
       if (er === "language-unavailable" || er === "voice-unavailable" || er === "synthesis-unavailable" || er === "not-allowed") {
@@ -134,31 +186,41 @@
         info("La voix de cette langue n’est pas disponible sur ton appareil.");
         return;
       }
-      i++; majUI(); suivant(j);
+      avancer();
     };
     synth.speak(u);
+    // Garde-fou : si le téléphone « oublie » de signaler la fin d'une phrase, on passe à la suivante
+    clearTimeout(garde);
+    garde = setTimeout(function () {
+      if (st.fait || j !== jeton || etat !== "lecture") { return; }
+      try { synth.cancel(); } catch (e) {}
+      avancer();
+    }, 6000 + morceaux[i].length * 150 / VITESSES[vitesse].r);
   }
 
   function relancer() {              // repart du morceau en cours (pause, vitesse, langue)
     jeton++;
+    clearTimeout(garde);
     try { synth.cancel(); } catch (e) {}
     var j = jeton;
     setTimeout(function () { suivant(j); }, 60);
   }
 
   function demarrer(texte) {
-    var t = texte !== undefined ? String(texte) : texteDeLaLecon();
+    auto = texte === undefined;
+    var t = auto ? texteDeLaLecon() : String(texte);
     morceaux = decouper(t);
     if (!morceaux.length) { info("Rien à lire ici : ouvre d’abord une leçon."); return; }
-    i = 0; etat = "lecture";
+    i = 0; relectures = 0; etat = "lecture";
     majUI();
     relancer();
   }
 
-  function pause() { if (etat !== "lecture") { return; } etat = "pause"; jeton++; try { synth.cancel(); } catch (e) {} majUI(); }
+  function pause() { if (etat !== "lecture") { return; } etat = "pause"; jeton++; clearTimeout(garde); try { synth.cancel(); } catch (e) {} majUI(); }
   function reprendre() { if (etat !== "pause") { return; } etat = "lecture"; majUI(); relancer(); }
   function arreter() {
     etat = "stop"; jeton++; i = 0; morceaux = [];
+    clearTimeout(garde);
     try { synth.cancel(); } catch (e) {}
     majUI();
   }
