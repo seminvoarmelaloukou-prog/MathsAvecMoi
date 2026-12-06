@@ -1,1 +1,210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Statistiques – Campus Flex</title>
+<style>
+:root{--ink:#8b2338;--paper:#f8f2f3;--card:#fff;--text:#2b1b1f;--muted:#7a6a6e;--line:#e3cdd2;--ok:#1e7a4c}
+@media(prefers-color-scheme:dark){:root{--ink:#f0a3b3;--paper:#1c1416;--card:#271c1f;--text:#f3e9eb;--muted:#b9a5aa;--line:#4a3a3e;--ok:#6fd3a0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;font-family:Roboto,system-ui,sans-serif;color:var(--text);background:var(--paper);background-image:linear-gradient(rgba(139,35,56,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,35,56,.07) 1px,transparent 1px);background-size:22px 22px}
+.top{padding:10px 14px 0;font-size:.8rem;color:var(--muted);font-weight:700}
+.stage{flex:1;overflow:auto;padding:6px 14px 10px}
+.slide{display:none;max-width:560px;margin:0 auto}
+.slide.on{display:block}
+h2{margin:6px 0 10px;font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:2rem;line-height:1.1;color:var(--ink)}
+svg{display:block;width:100%;max-width:330px;margin:6px auto;overflow:visible}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.6;font-size:1.05rem}
+.big{font-size:1.25rem;text-align:center}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
+.ok{color:var(--ok);font-weight:700}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1.5px solid var(--ink);padding:5px 3px;text-align:center}th{color:var(--ink)}
+ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
+.go{display:block;margin:14px auto 0;min-height:52px;padding:10px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.r{opacity:0}
+.slide.on .r{animation:ap .6s both;animation-delay:var(--d,0s)}
+@keyframes ap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tr{fill:none;stroke-width:3;stroke-linecap:round}
+[data-j]{opacity:0}
+[data-j].v{animation:ap .6s both}
+.tr[data-j]{opacity:1;stroke-dasharray:240;stroke-dashoffset:240}
+.tr[data-j].v{animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cap{margin:0 14px;min-height:3.6em;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px;background:var(--card);font-size:.95rem;display:flex;align-items:center}
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar button{min-height:46px;min-width:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.bar #pl{background:var(--ink);color:var(--paper);min-width:96px}
+.dots{display:flex;gap:5px;justify-content:center;padding-top:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+@media(prefers-reduced-motion:reduce){.r,[data-j]{animation:none!important;opacity:1}.tr[data-j]{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<div class="top">Campus Flex · Mathématiques 2nde D · SA 2 — Séquence 6</div>
+<div class="stage">
 
+<section class="slide on">
+ <h2 class="r">Statistiques</h2>
+ <div class="box r" style="--d:.5s">Présenter une série, la représenter, puis calculer ses <b>caractéristiques de position</b> et de <b>dispersion</b>.</div>
+ <button class="go r" style="--d:1s" onclick="lancer(true)">▶ Lancer la leçon</button>
+</section>
+
+<section class="slide">
+ <h2 class="r">Vocabulaire et fréquence</h2>
+ <div class="box" data-j="0"><b>Population</b> · <b>caractère</b> (qualitatif ou quantitatif ; discret ou continu) · <b>modalités</b></div>
+ <div class="box" data-j="1">Bibliothèque de 1500 livres.<br>Population : les livres. Caractère : genre d’ouvrage (<b>qualitatif</b>).</div>
+ <div class="box" data-j="2">fréquence = <span class="fr"><span>effectif de la modalité</span><span>effectif total</span></span></div>
+ <div class="box" data-j="3"><div class="w"><table><tr><th>Genre</th><th>Manuel</th><th>Roman</th><th>Poésie</th><th>Document</th></tr><tr><td>Effectif</td><td>450</td><td>150</td><td>300</td><td>600</td></tr><tr><td>Fréquence</td><td>0,30</td><td>0,10</td><td>0,20</td><td>0,40</td></tr></table></div></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Regrouper en classes</h2>
+ <div class="box" data-j="0">Caractère continu (ou très étendu) : on regroupe les valeurs en <b>classes</b>.</div>
+ <div class="box" data-j="1">2000 notes sur 20, en classes [0 ; 4[, [4 ; 8[, [8 ; 12[, [12 ; 16[, [16 ; 20].</div>
+ <div class="box" data-j="2">fréquence (%) = <span class="fr"><span>effectif de la classe</span><span>effectif total</span></span> × 100</div>
+ <div class="box" data-j="3"><div class="w"><table><tr><th>Classe</th><th>[0;4[</th><th>[4;8[</th><th>[8;12[</th><th>[12;16[</th><th>[16;20]</th></tr><tr><td>Effectif</td><td>46</td><td>358</td><td>1172</td><td>400</td><td>24</td></tr><tr><td>Fréquence %</td><td>2,3</td><td>17,9</td><td>58,6</td><td>20</td><td>1,2</td></tr></table></div></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Cumuls</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>Note x</th><th>7</th><th>8</th><th>9</th><th>10</th><th>12</th><th>13</th><th>15</th></tr><tr><td>Effectif</td><td>1</td><td>3</td><td>2</td><td>3</td><td>5</td><td>2</td><td>3</td></tr></table></div></div>
+ <div class="box" data-j="1"><b>Effectif cumulé croissant</b> : élèves de note ≤ x<div class="w"><table><tr><th></th><th>7</th><th>8</th><th>9</th><th>10</th><th>12</th><th>13</th><th>15</th></tr><tr><td>ECC</td><td>1</td><td>4</td><td>6</td><td>9</td><td>14</td><td>16</td><td>19</td></tr></table></div></div>
+ <div class="box" data-j="2"><b>Effectif cumulé décroissant</b> : élèves de note ≥ x<div class="w"><table><tr><th></th><th>7</th><th>8</th><th>9</th><th>10</th><th>12</th><th>13</th><th>15</th></tr><tr><td>ECD</td><td>19</td><td>18</td><td>15</td><td>13</td><td>10</td><td>5</td><td>3</td></tr></table></div></div>
+ <div class="box" data-j="3"><b>Fréquence cumulée</b> = effectif cumulé ÷ effectif total (N = 19)<div class="w"><table><tr><th></th><th>7</th><th>8</th><th>9</th><th>10</th><th>12</th><th>13</th><th>15</th></tr><tr><td>FCC %</td><td>5,26</td><td>21,05</td><td>31,57</td><td>47,36</td><td>73,68</td><td>84,21</td><td>100</td></tr></table></div></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Bâtons et polygone</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>Enfants</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>Effectif</td><td>5</td><td>3</td><td>9</td><td>15</td><td>10</td><td>8</td></tr><tr><td>Fréquence %</td><td>10</td><td>6</td><td>18</td><td>30</td><td>20</td><td>16</td></tr></table></div></div>
+ <div class="box" data-j="1">Diagramme en <b>bâtons</b> : un bâton par valeur, de hauteur égale à l’effectif.</div>
+ <div class="box" data-j="1"><svg viewBox="0 0 300 190" role="img" aria-label="Diagramme en bâtons des effectifs et polygone"><line x1="58" y1="10" x2="58" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="98" y1="10" x2="98" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="138" y1="10" x2="138" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="178" y1="10" x2="178" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="218" y1="10" x2="218" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="258" y1="10" x2="258" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="161.1" x2="290" y2="161.1" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="116.7" x2="290" y2="116.7" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="72.2" x2="290" y2="72.2" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="27.8" x2="290" y2="27.8" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="161.1" x2="290" y2="161.1" stroke="var(--muted)" stroke-width="1.3"/><line x1="58" y1="10" x2="58" y2="170" stroke="var(--muted)" stroke-width="1.3"/><g fill="var(--muted)" font-size="9"><text x="98" y="172.1" text-anchor="middle">1</text><text x="138" y="172.1" text-anchor="middle">2</text><text x="178" y="172.1" text-anchor="middle">3</text><text x="218" y="172.1" text-anchor="middle">4</text><text x="258" y="172.1" text-anchor="middle">5</text><text x="54" y="119.7" text-anchor="end">5</text><text x="54" y="75.2" text-anchor="end">10</text><text x="54" y="30.8" text-anchor="end">15</text><text x="54" y="172.1" text-anchor="end">0</text></g><path class="tr" data-j="1" pathLength="240" d="M58 161.1 L58 116.7" stroke="var(--ink)" style="stroke-width:7"/><path class="tr" data-j="1" pathLength="240" d="M98 161.1 L98 134.4" stroke="var(--ink)" style="stroke-width:7"/><path class="tr" data-j="1" pathLength="240" d="M138 161.1 L138 81.1" stroke="var(--ink)" style="stroke-width:7"/><path class="tr" data-j="1" pathLength="240" d="M178 161.1 L178 27.8" stroke="var(--ink)" style="stroke-width:7"/><path class="tr" data-j="1" pathLength="240" d="M218 161.1 L218 72.2" stroke="var(--ink)" style="stroke-width:7"/><path class="tr" data-j="1" pathLength="240" d="M258 161.1 L258 90" stroke="var(--ink)" style="stroke-width:7"/><path class="tr" data-j="2" pathLength="240" d="M58 116.7 L98 134.4 L138 81.1 L178 27.8 L218 72.2 L258 90" stroke="var(--ok)" style="stroke-width:2.5"/><circle data-j="2" cx="58" cy="116.7" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="2" cx="98" cy="134.4" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="2" cx="138" cy="81.1" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="2" cx="178" cy="27.8" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="2" cx="218" cy="72.2" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="2" cx="258" cy="90" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/></svg></div>
+ <div class="box" data-j="2">En joignant les sommets des bâtons : <b class="ok">polygone des effectifs</b>.</div>
+ <div class="box" data-j="3"><div class="w"><table><tr><th>Enfants</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr><tr><td>ECC</td><td>5</td><td>8</td><td>17</td><td>32</td><td>42</td><td>50</td></tr><tr><td>FCC %</td><td>10</td><td>16</td><td>34</td><td>64</td><td>84</td><td>100</td></tr></table></div></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Histogramme</h2>
+ <div class="box" data-j="0">Caractère continu : l’<b>histogramme</b> est formé de rectangles dont la base est l’amplitude de la classe.</div>
+ <div class="box" data-j="1">Classes de même amplitude (4) : la <b>hauteur</b> est proportionnelle à l’effectif.</div>
+ <div class="box" data-j="2"><svg viewBox="0 0 300 190" role="img" aria-label="Histogramme des effectifs et polygone"><line x1="48.5" y1="10" x2="48.5" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="93.4" y1="10" x2="93.4" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="138.3" y1="10" x2="138.3" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="183.3" y1="10" x2="183.3" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="228.2" y1="10" x2="228.2" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="273.1" y1="10" x2="273.1" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="158.8" x2="290" y2="158.8" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="114.1" x2="290" y2="114.1" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="69.3" x2="290" y2="69.3" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="24.5" x2="290" y2="24.5" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="158.8" x2="290" y2="158.8" stroke="var(--muted)" stroke-width="1.3"/><line x1="48.5" y1="10" x2="48.5" y2="170" stroke="var(--muted)" stroke-width="1.3"/><g fill="var(--muted)" font-size="9"><text x="93.4" y="169.8" text-anchor="middle">4</text><text x="138.3" y="169.8" text-anchor="middle">8</text><text x="183.3" y="169.8" text-anchor="middle">12</text><text x="228.2" y="169.8" text-anchor="middle">16</text><text x="273.1" y="169.8" text-anchor="middle">20</text><text x="44.5" y="117.1" text-anchor="end">400</text><text x="44.5" y="72.3" text-anchor="end">800</text><text x="44.5" y="27.5" text-anchor="end">1200</text><text x="44.5" y="169.8" text-anchor="end">0</text></g><rect data-j="2" x="48.5" y="153.7" width="44.9" height="5.1" fill="var(--ink)" fill-opacity=".22" stroke="var(--ink)" stroke-width="1.5"/><rect data-j="2" x="93.4" y="118.8" width="44.9" height="40.1" fill="var(--ink)" fill-opacity=".22" stroke="var(--ink)" stroke-width="1.5"/><rect data-j="2" x="138.3" y="27.7" width="44.9" height="131.1" fill="var(--ink)" fill-opacity=".22" stroke="var(--ink)" stroke-width="1.5"/><rect data-j="2" x="183.3" y="114.1" width="44.9" height="44.8" fill="var(--ink)" fill-opacity=".22" stroke="var(--ink)" stroke-width="1.5"/><rect data-j="2" x="228.2" y="156.1" width="44.9" height="2.7" fill="var(--ink)" fill-opacity=".22" stroke="var(--ink)" stroke-width="1.5"/><path class="tr" data-j="3" pathLength="240" d="M70.9 153.7 L115.9 118.8 L160.8 27.7 L205.7 114.1 L250.7 156.1" stroke="var(--ok)" style="stroke-width:2.5"/><circle data-j="3" cx="70.9" cy="153.7" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="3" cx="115.9" cy="118.8" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="3" cx="160.8" cy="27.7" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="3" cx="205.7" cy="114.1" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="3" cx="250.7" cy="156.1" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/></svg></div>
+ <div class="box" data-j="3">En joignant les milieux des côtés supérieurs : <b class="ok">polygone des effectifs</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Polygones cumulés</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>Classe</th><th>[0;5[</th><th>[5;10[</th><th>[10;15[</th><th>[15;20]</th></tr><tr><td>Effectif</td><td>12</td><td>20</td><td>32</td><td>16</td></tr></table></div></div>
+ <div class="box" data-j="1"><div class="w"><table><tr><th></th><th>[0;5[</th><th>[5;10[</th><th>[10;15[</th><th>[15;20]</th></tr><tr><td>ECC</td><td>12</td><td>32</td><td>64</td><td>80</td></tr><tr><td>ECD</td><td>80</td><td>68</td><td>48</td><td>16</td></tr></table></div></div>
+ <div class="box" data-j="2"><b>Croissants</b> : (0 ; 0), puis les bornes supérieures avec les ECC.</div>
+ <div class="box" data-j="3"><b class="ok">Décroissants</b> : les bornes inférieures avec les ECD, puis (20 ; 0).</div>
+ <div class="box" data-j="2"><svg viewBox="0 0 300 190" role="img" aria-label="Polygones des effectifs cumulés croissants et décroissants"><line x1="43.6" y1="10" x2="43.6" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="102.3" y1="10" x2="102.3" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="160.9" y1="10" x2="160.9" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="219.6" y1="10" x2="219.6" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="278.3" y1="10" x2="278.3" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="156.9" x2="290" y2="156.9" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="124.3" x2="290" y2="124.3" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="91.6" x2="290" y2="91.6" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="59" x2="290" y2="59" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="26.3" x2="290" y2="26.3" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="156.9" x2="290" y2="156.9" stroke="var(--muted)" stroke-width="1.3"/><line x1="43.6" y1="10" x2="43.6" y2="170" stroke="var(--muted)" stroke-width="1.3"/><g fill="var(--muted)" font-size="9"><text x="102.3" y="167.9" text-anchor="middle">5</text><text x="160.9" y="167.9" text-anchor="middle">10</text><text x="219.6" y="167.9" text-anchor="middle">15</text><text x="278.3" y="167.9" text-anchor="middle">20</text><text x="39.6" y="127.3" text-anchor="end">20</text><text x="39.6" y="94.6" text-anchor="end">40</text><text x="39.6" y="62" text-anchor="end">60</text><text x="39.6" y="29.3" text-anchor="end">80</text><text x="39.6" y="167.9" text-anchor="end">0</text></g><path class="tr" data-j="2" pathLength="240" d="M43.6 156.9 L102.3 137.3 L160.9 104.7 L219.6 52.4 L278.3 26.3" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="3" pathLength="240" d="M43.6 26.3 L102.3 45.9 L160.9 78.6 L219.6 130.8 L278.3 156.9" stroke="var(--ok)" style="stroke-width:3"/><circle data-j="4" cx="175.6" cy="91.6" r="4" fill="var(--text)" stroke="var(--text)" stroke-width="2"/><text data-j="4" x="183.6" y="84.6" text-anchor="start" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">(≈ 11,25 ; 40)</text><path data-j="4" d="M43.6 91.6 L175.6 91.6" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/></svg></div>
+ <div class="box" data-j="4">Les courbes se croisent à la hauteur <b>N/2 = 40</b> : l’abscisse (≈ 11,25) donne la <b class="ok">médiane</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Position : mode, médiane, quartiles</h2>
+ <div class="box" data-j="0"><b>Mode</b> : modalité d’effectif maximal → <b class="ok">3</b> (15 foyers).</div>
+ <div class="box" data-j="1"><b>Médiane</b> : ECC et ECD ≥ N/2 = 25 → <b class="ok">Me = 3</b>.</div>
+ <div class="box" data-j="2"><b>Étendue</b> : plus grande − plus petite valeur = 5 − 0 = <b class="ok">5</b>.</div>
+ <div class="box" data-j="3"><b>Q1</b> : plus petite valeur avec au moins 25 % des données ≤ Q1. N/4 = 12,5 → <b class="ok">Q1 = 2</b>.</div>
+ <div class="box" data-j="4">N/2 = 25 → <b class="ok">Q2 = 3</b> &nbsp;;&nbsp; 3N/4 = 37,5 → <b class="ok">Q3 = 4</b>.</div>
+ <div class="box" data-j="5"><svg viewBox="0 0 300 190" role="img" aria-label="Diagramme cumulatif des effectifs en escalier"><line x1="61.7" y1="10" x2="61.7" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="97.4" y1="10" x2="97.4" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="133" y1="10" x2="133" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="168.7" y1="10" x2="168.7" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="204.4" y1="10" x2="204.4" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="240.1" y1="10" x2="240.1" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="159.3" x2="290" y2="159.3" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="132.7" x2="290" y2="132.7" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="106" x2="290" y2="106" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="79.3" x2="290" y2="79.3" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="52.7" x2="290" y2="52.7" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="26" x2="290" y2="26" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="159.3" x2="290" y2="159.3" stroke="var(--muted)" stroke-width="1.3"/><line x1="61.7" y1="10" x2="61.7" y2="170" stroke="var(--muted)" stroke-width="1.3"/><g fill="var(--muted)" font-size="9"><text x="97.4" y="170.3" text-anchor="middle">1</text><text x="133" y="170.3" text-anchor="middle">2</text><text x="168.7" y="170.3" text-anchor="middle">3</text><text x="204.4" y="170.3" text-anchor="middle">4</text><text x="240.1" y="170.3" text-anchor="middle">5</text><text x="57.7" y="135.7" text-anchor="end">10</text><text x="57.7" y="109" text-anchor="end">20</text><text x="57.7" y="82.3" text-anchor="end">30</text><text x="57.7" y="55.7" text-anchor="end">40</text><text x="57.7" y="29" text-anchor="end">50</text><text x="57.7" y="170.3" text-anchor="end">0</text></g><path class="tr" data-j="5" pathLength="240" d="M26 159.3 L61.7 159.3" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="5" pathLength="240" d="M61.7 146 L97.4 146" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="5" pathLength="240" d="M97.4 138 L133 138" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="5" pathLength="240" d="M133 114 L168.7 114" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="5" pathLength="240" d="M168.7 74 L204.4 74" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="5" pathLength="240" d="M204.4 47.3 L240.1 47.3" stroke="var(--ink)" style="stroke-width:3"/><path class="tr" data-j="5" pathLength="240" d="M240.1 26 L282.9 26" stroke="var(--ink)" style="stroke-width:3"/><circle data-j="5" cx="61.7" cy="146" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="97.4" cy="138" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="133" cy="114" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="168.7" cy="74" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="204.4" cy="47.3" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="240.1" cy="26" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="97.4" cy="146" r="4" fill="var(--card)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="133" cy="138" r="4" fill="var(--card)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="168.7" cy="114" r="4" fill="var(--card)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="204.4" cy="74" r="4" fill="var(--card)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="240.1" cy="47.3" r="4" fill="var(--card)" stroke="var(--ok)" stroke-width="2"/><circle data-j="5" cx="61.7" cy="159.3" r="4" fill="var(--card)" stroke="var(--ok)" stroke-width="2"/><path data-j="5" d="M26 126 L282.9 126" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/><path data-j="5" d="M26 92.7 L282.9 92.7" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/><path data-j="5" d="M26 59.3 L282.9 59.3" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3"/><text data-j="5" x="27.8" y="123" text-anchor="start" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">N/4 = 12,5</text><text data-j="5" x="27.8" y="89.7" text-anchor="start" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">N/2 = 25</text><text data-j="5" x="27.8" y="56.3" text-anchor="start" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">3N/4 = 37,5</text></svg></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Dispersion : cas discret</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>xᵢ</th><th>8</th><th>9</th><th>12</th><th>13</th></tr><tr><td>nᵢ</td><td>2</td><td>3</td><td>2</td><td>1</td></tr></table></div>N = 8</div>
+ <div class="box" data-j="1">Moyenne : x̄ = <span class="fr"><span>2×8 + 3×9 + 2×12 + 13</span><span>8</span></span> = <b class="ok">10</b></div>
+ <div class="box" data-j="2">Écart moyen absolu : eₘ = <span class="fr"><span>2×2 + 3×1 + 2×2 + 3</span><span>8</span></span> = <b class="ok">1,75</b></div>
+ <div class="box" data-j="3">Variance : V = <span class="fr"><span>2×4 + 3×1 + 2×4 + 9</span><span>8</span></span> = <b class="ok">3,5</b></div>
+ <div class="box" data-j="4">Écart-type : σ = √V = √3,5 ≈ <b class="ok">1,87</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Dispersion : classes</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>Classe</th><th>[0;4[</th><th>[4;8[</th><th>[8;12[</th><th>[12;16[</th><th>[16;20]</th></tr><tr><td>Centre xᵢ</td><td>2</td><td>6</td><td>10</td><td>14</td><td>18</td></tr><tr><td>Effectif nᵢ</td><td>5</td><td>14</td><td>20</td><td>7</td><td>4</td></tr></table></div>N = 50</div>
+ <div class="box" data-j="1">Étendue : 20 − 0 = <b class="ok">20</b></div>
+ <div class="box" data-j="2">Mode : centre de la classe d’effectif maximal → <b class="ok">10</b></div>
+ <div class="box" data-j="3">Moyenne : x̄ = <span class="fr"><span>464</span><span>50</span></span> = <b class="ok">9,28</b></div>
+ <div class="box" data-j="4">Écart moyen absolu : eₘ = <span class="fr"><span>164,64</span><span>50</span></span> = <b class="ok">3,2928</b></div>
+ <div class="box" data-j="5">Variance : V = <span class="fr"><span>5192</span><span>50</span></span> − 9,28² = <b class="ok">17,7216</b><br>Écart-type : σ = √V ≈ <b class="ok">4,21</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">À retenir</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>Position</th><th>Dispersion</th></tr><tr><td>mode, médiane, quartiles, moyenne</td><td>étendue, écart moyen, variance, écart-type</td></tr></table></div></div>
+ <div class="box" data-j="1"><b>Discret</b> : bâtons et polygones. <b>Continu</b> : histogramme et polygones cumulés.</div>
+ <div class="box" data-j="2">Le croisement des polygones cumulés donne la <b>médiane</b>.</div>
+ <div class="box" data-j="3">Bravo, tu as terminé la séquence ! 🎉</div>
+</section>
+
+</div>
+<div class="cap" id="cap" aria-live="polite"></div>
+<div class="dots" id="dots"></div>
+<div class="bar">
+ <button id="pv" aria-label="Diapositive précédente">⏮</button>
+ <button id="pl" aria-label="Lecture ou pause">▶ Lire</button>
+ <button id="nx" aria-label="Diapositive suivante">⏭</button>
+ <button id="vt" aria-label="Vitesse de la voix">Normal</button>
+</div>
+<script>
+(function(){
+"use strict";
+var slides=[].slice.call(document.querySelectorAll(".slide"));
+var N=[
+["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas présenter et représenter une série statistique, puis calculer ses caractéristiques de position et de dispersion."],
+["Une série statistique porte sur une population, et étudie un caractère, qualitatif ou quantitatif.","Prenons une bibliothèque de 1500 livres. La population, ce sont les livres. Le caractère étudié est le genre d’ouvrage : il est qualitatif.","La fréquence d’une modalité est son effectif, divisé par l’effectif total.","On obtient : manuels scolaires 450, soit 0,30 ; romans 150, soit 0,10 ; poésie 300, soit 0,20 ; documents 600, soit 0,40."],
+["Pour un caractère quantitatif continu, ou très étendu, on regroupe les valeurs en classes.","Prenons 2000 notes sur 20, regroupées en cinq classes : de 0 inclus à 4 exclu, de 4 à 8, de 8 à 12, de 12 à 16, et de 16 à 20 inclus.","La fréquence en pourcentage est l’effectif de la classe, divisé par l’effectif total, fois 100.","Les effectifs sont 46, 358, 1172, 400 et 24. Les fréquences sont 2,3 ; 17,9 ; 58,6 ; 20 et 1,2 pour cent."],
+["Prenons des notes de 7 à 15, avec les effectifs 1, 3, 2, 3, 5, 2 et 3. Il y a 19 élèves.","L’effectif cumulé croissant d’une note compte les élèves ayant une note inférieure ou égale. On obtient 1, 4, 6, 9, 14, 16 et 19.","L’effectif cumulé décroissant compte les élèves ayant une note supérieure ou égale : 19, 18, 15, 13, 10, 5 et 3.","La fréquence cumulée est l’effectif cumulé divisé par l’effectif total, 19. Par exemple, 4 sur 19 fait environ 21 pour cent."],
+["Une enquête sur le nombre d’enfants de 50 foyers donne les effectifs 5, 3, 9, 15, 10 et 8, pour 0 à 5 enfants.","Le diagramme en bâtons associe à chaque valeur un bâton dont la hauteur est l’effectif.","En joignant les sommets des bâtons, on obtient le polygone des effectifs.","Les effectifs cumulés croissants sont 5, 8, 17, 32, 42 et 50. Les fréquences cumulées croissantes sont 10, 16, 34, 64, 84 et 100 pour cent."],
+["Pour un caractère continu, on construit un histogramme : des rectangles dont la base est l’amplitude de la classe.","Les classes ont la même amplitude, 4 : la hauteur de chaque rectangle est proportionnelle à l’effectif.","Voici l’histogramme de nos 2000 notes. Le rectangle de 8 à 12 domine, avec 1172 notes.","En joignant les milieux des côtés supérieurs des rectangles, on obtient le polygone des effectifs."],
+["Reprenons une série de 80 notes, classées de 5 en 5 : les effectifs sont 12, 20, 32 et 16.","Les effectifs cumulés croissants sont 12, 32, 64 et 80. Les effectifs cumulés décroissants sont 80, 68, 48 et 16.","Pour le polygone des effectifs cumulés croissants, on part du point 0, 0, puis on place les bornes supérieures des classes avec les effectifs cumulés croissants.","Pour le polygone des effectifs cumulés décroissants, on place les bornes inférieures avec les effectifs cumulés décroissants, et le dernier point à 20, d’ordonnée 0.","Les deux courbes se croisent à la hauteur 40, la moitié de l’effectif : l’abscisse, environ 11,25, donne la médiane."],
+["Reprenons les 50 foyers. Le mode est la modalité d’effectif maximal : c’est 3 enfants, avec 15 foyers.","La médiane est la modalité dont les effectifs cumulés croissants et décroissants atteignent au moins la moitié de l’effectif total, soit 25. C’est encore 3.","L’étendue est la différence entre la plus grande et la plus petite valeur : 5 moins 0, soit 5.","Le premier quartile est la plus petite valeur pour laquelle au moins 25 pour cent des données sont inférieures ou égales. Ici, N sur 4 vaut 12,5, donc Q1 égale 2.","Pour 25, on trouve Q2 égale 3. Pour 37,5, on trouve Q3 égale 4.","Le diagramme cumulatif des effectifs est un escalier : 0, puis 5, 8, 17, 32, 42 et 50. On y lit les quartiles."],
+["Pour mesurer la dispersion, prenons la série 8, 9, 12 et 13, d’effectifs 2, 3, 2 et 1. L’effectif total est 8.","La moyenne est 2 fois 8, plus 3 fois 9, plus 2 fois 12, plus 13, le tout divisé par 8. Cela fait 10.","L’écart moyen absolu est la moyenne des distances à la moyenne : 2 fois 2, plus 3 fois 1, plus 2 fois 2, plus 3, sur 8, soit 1,75.","La variance est la moyenne des carrés des écarts : 8 plus 3 plus 8 plus 9, sur 8, soit 3,5.","L’écart-type est la racine carrée de la variance : racine de 3,5, soit environ 1,87."],
+["Quand les modalités sont des classes, on utilise les centres : 2, 6, 10, 14 et 18, avec les effectifs 5, 14, 20, 7 et 4.","L’étendue est la borne supérieure de la dernière classe moins la borne inférieure de la première : 20 moins 0, soit 20.","Le mode est le centre de la classe d’effectif maximal : 10.","La moyenne vaut 464 sur 50, soit 9,28.","L’écart moyen absolu vaut 164,64 sur 50, soit 3,2928.","La variance vaut 5192 sur 50, moins 9,28 au carré, soit 17,7216. L’écart-type est sa racine carrée, environ 4,21."],
+["À retenir. Les caractéristiques de position, mode, médiane, quartiles et moyenne, disent où se situent les données. Celles de dispersion, étendue, écart moyen absolu, variance et écart-type, disent comment elles sont réparties.","Les représentations : bâtons et polygones pour le discret, histogramme et polygones cumulés pour le continu.","Le croisement des polygones cumulés donne la médiane.","Bravo, tu as terminé la séquence !"]
+];
+var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
+var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
+var cap=document.getElementById("cap"),pl=document.getElementById("pl"),vt=document.getElementById("vt"),dots=document.getElementById("dots");
+slides.forEach(function(){dots.appendChild(document.createElement("i"));});
+function parle(t){return t.replace(/\b[A-Z]{2,3}\b/g,function(m){return m.split("").join(" ");});}
+function voix(){var l=synth&&synth.getVoices?synth.getVoices():[],p=null;for(var x=0;x<l.length;x++){var c=(l[x].lang||"").replace("_","-").toLowerCase();if(c==="fr-fr")return l[x];if(!p&&c.indexOf("fr")===0)p=l[x];}return p;}
+function maj(){pl.textContent=lect?"⏸ Pause":"▶ Lire";vt.textContent=VIT[vit].n;[].forEach.call(dots.children,function(d,x){d.classList.toggle("on",x===k);});}
+function reveler(){var dernier=null;[].forEach.call(slides[k].querySelectorAll("[data-j]"),function(e){if(+e.getAttribute("data-j")<=j&&!e.classList.contains("v")){e.classList.add("v");if(e.tagName!=="path"&&e.tagName!=="circle"&&e.tagName!=="text"&&e.tagName!=="g"){dernier=e;}}});if(dernier&&dernier.scrollIntoView&&j>0){dernier.scrollIntoView({block:"nearest",behavior:"smooth"});}}
+function show(n){k=Math.max(0,Math.min(slides.length-1,n));j=0;slides.forEach(function(s,x){s.classList.toggle("on",x===k);[].forEach.call(s.querySelectorAll("[data-j].v"),function(e){e.classList.remove("v");});});cap.textContent=N[k][0];reveler();document.querySelector(".stage").scrollTop=0;maj();}
+function stop(){jeton++;try{if(synth)synth.cancel();}catch(e){}}
+function lancer(depuisDebut){if(depuisDebut){show(0);}stop();lect=true;maj();var t=jeton;setTimeout(function(){dire(t);},80);}
+function pause(){lect=false;stop();maj();}
+function dire(t){
+ if(t!==jeton||!lect){return;}
+ if(j>=N[k].length){
+  if(k<slides.length-1){setTimeout(function(){if(t===jeton&&lect){show(k+1);lancer(false);}},1200);}
+  else{lect=false;maj();}
+  return;
+ }
+ var txt=N[k][j];cap.textContent=txt;reveler();
+ var fin=false,g;
+ function ok(){if(fin||t!==jeton){return;}fin=true;clearTimeout(g);j++;dire(t);}
+ if(!synth||!window.SpeechSynthesisUtterance){g=setTimeout(ok,1500+txt.length*70/VIT[vit].r);return;}
+ var u=new SpeechSynthesisUtterance(parle(txt));
+ u.lang="fr-FR";u.rate=VIT[vit].r;var v=voix();if(v){u.voice=v;}
+ u.onend=ok;
+ u.onerror=function(e){if(e&&(e.error==="canceled"||e.error==="interrupted")){return;}ok();};
+ synth.speak(u);
+ g=setTimeout(function(){try{synth.cancel();}catch(e){}ok();},6000+txt.length*150/VIT[vit].r);
+}
+window.lancer=lancer;
+pl.onclick=function(){if(lect){pause();}else{lancer(false);}};
+document.getElementById("pv").onclick=function(){show(k-1);if(lect){lancer(false);}};
+document.getElementById("nx").onclick=function(){show(k+1);if(lect){lancer(false);}};
+vt.onclick=function(){vit=(vit+1)%VIT.length;maj();if(lect){lancer(false);}};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){document.getElementById("nx").click();}else if(e.key==="ArrowLeft"){document.getElementById("pv").click();}else if(e.key===" "){e.preventDefault();pl.click();}});
+window.addEventListener("pagehide",function(){stop();});
+show(0);
+})();
+</script>
+</body>
+</html>
