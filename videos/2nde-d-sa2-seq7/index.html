@@ -1,1 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Polynômes et fractions rationnelles – Campus Flex</title>
+<style>
+:root{--ink:#8b2338;--paper:#f8f2f3;--card:#fff;--text:#2b1b1f;--muted:#7a6a6e;--line:#e3cdd2;--ok:#1e7a4c}
+@media(prefers-color-scheme:dark){:root{--ink:#f0a3b3;--paper:#1c1416;--card:#271c1f;--text:#f3e9eb;--muted:#b9a5aa;--line:#4a3a3e;--ok:#6fd3a0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;font-family:Roboto,system-ui,sans-serif;color:var(--text);background:var(--paper);background-image:linear-gradient(rgba(139,35,56,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,35,56,.07) 1px,transparent 1px);background-size:22px 22px}
+.top{padding:10px 14px 0;font-size:.8rem;color:var(--muted);font-weight:700}
+.stage{flex:1;overflow:auto;padding:6px 14px 10px}
+.slide{display:none;max-width:560px;margin:0 auto}
+.slide.on{display:block}
+h2{margin:6px 0 10px;font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:2rem;line-height:1.1;color:var(--ink)}
+svg{display:block;width:100%;max-width:330px;margin:6px auto;overflow:visible}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.6;font-size:1.05rem}
+.big{font-size:1.25rem;text-align:center}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
+.ok{color:var(--ok);font-weight:700}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1.5px solid var(--ink);padding:5px 3px;text-align:center}th{color:var(--ink)}
+ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
+.go{display:block;margin:14px auto 0;min-height:52px;padding:10px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.r{opacity:0}
+.slide.on .r{animation:ap .6s both;animation-delay:var(--d,0s)}
+@keyframes ap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tr{fill:none;stroke-width:3;stroke-linecap:round}
+[data-j]{opacity:0}
+[data-j].v{animation:ap .6s both}
+.tr[data-j]{opacity:1;stroke-dasharray:240;stroke-dashoffset:240}
+.tr[data-j].v{animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cap{margin:0 14px;min-height:3.6em;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px;background:var(--card);font-size:.95rem;display:flex;align-items:center}
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar button{min-height:46px;min-width:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.bar #pl{background:var(--ink);color:var(--paper);min-width:96px}
+.dots{display:flex;gap:5px;justify-content:center;padding-top:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+@media(prefers-reduced-motion:reduce){.r,[data-j]{animation:none!important;opacity:1}.tr[data-j]{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<div class="top">Campus Flex · Mathématiques 2nde D · SA 2 — Séquence 7</div>
+<div class="stage">
 
+<section class="slide on">
+ <h2 class="r">Polynômes et fractions rationnelles</h2>
+ <div class="box r" style="--d:.5s">Degré, zéros, <b>factorisation</b>, forme canonique, <b>signe</b> d’un polynôme et d’une fraction rationnelle.</div>
+ <button class="go r" style="--d:1s" onclick="lancer(true)">▶ Lancer la leçon</button>
+</section>
+
+<section class="slide">
+ <h2 class="r">Polynômes</h2>
+ <div class="box" data-j="0"><b>Monôme</b> : f(x) = a·xⁿ &nbsp;;&nbsp; <b>polynôme</b> : somme de monômes.</div>
+ <div class="box" data-j="1">f(x) = (1 − 3x)(−x + 2) + x(x² − x) + 2</div>
+ <div class="box" data-j="2">On développe, réduit et ordonne :<br><b class="ok">f(x) = x³ + 2x² − 7x + 4</b></div>
+ <div class="box" data-j="3">Monôme de degré 2 : <b>2x²</b> &nbsp; Coefficient de x³ : <b>1</b><br>Terme constant : <b>4</b> &nbsp; Degré : <b>3</b></div>
+ <div class="box" data-j="4">Deux polynômes sont égaux ⟺ même degré et <b>mêmes coefficients</b>. Et d(pq) = d(p) + d(q).</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Zéros d’un polynôme</h2>
+ <div class="box" data-j="0"><b>Zéro</b> (ou racine) de P : nombre α tel que <b>P(α) = 0</b>.</div>
+ <div class="box" data-j="1">P(x) = x² − √2·x<br>P(2) = 4 − 2√2 &nbsp; P(−√2) = 4 &nbsp; <b>P(√2) = 0</b></div>
+ <div class="box" data-j="2"><b class="ok">√2 est un zéro de P.</b></div>
+ <div class="box" data-j="3">α est un zéro de p (degré n) ⟺ <b>p(x) = (x − α)·q(x)</b>, avec q de degré n − 1.</div>
+ <div class="box" data-j="4">R(x) = 2x − 3x² : R(x) = 0 ⟺ x = 0 ou x = 2/3</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Factoriser par (x − α)</h2>
+ <div class="box" data-j="0">Deux méthodes : <b>division euclidienne</b> ou <b>coefficients indéterminés</b>.</div>
+ <div class="box" data-j="1">p(x) = x³ − x² + 3x − 10<br>p(2) = 8 − 4 + 6 − 10 = 0 : <b class="ok">2 est un zéro</b></div>
+ <div class="box" data-j="2">÷ (x − 2) :<br>x³ ÷ x = x² → reste x² + 3x − 10<br>x² ÷ x = x → reste 5x − 10<br>5x ÷ x = 5 → reste 0</div>
+ <div class="box" data-j="3"><b class="ok">q(x) = x² + x + 5</b></div>
+ <div class="box" data-j="4">(x − 2)(ax² + bx + c) = ax³ + (b − 2a)x² + (c − 2b)x − 2c<br>a = 1 ; b − 2a = −1 ; c − 2b = 3 ; −2c = −10</div>
+ <div class="box" data-j="5">a = 1, b = 1, c = 5 : <b class="ok">p(x) = (x − 2)(x² + x + 5)</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Second degré</h2>
+ <div class="box" data-j="0">p(x) = ax² + bx + c, avec <b>a ≠ 0</b>.</div>
+ <div class="box" data-j="1">Forme canonique : p(x) = a[(x + <span class="fr"><span>b</span><span>2a</span></span>)² − β] &nbsp; avec β = <span class="fr"><span>b² − 4ac</span><span>4a²</span></span></div>
+ <div class="box" data-j="2">β &lt; 0 : <b>pas de factorisation</b><br>β = 0 : p(x) = a(x + b/2a)²<br>β &gt; 0 : p(x) = a(x + b/2a − √β)(x + b/2a + √β)</div>
+ <div class="box" data-j="3">x² − 3x + 2 = (x − 3/2)² − 1/4 : β = 1/4 &gt; 0<br><b class="ok">= (x − 1)(x − 2)</b></div>
+ <div class="box" data-j="4">2x² + 7x + 29 : b² − 4ac = 49 − 232 = −183 &lt; 0<br><b>β &lt; 0 : non factorisable</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Signe de ax + b</h2>
+ <div class="box" data-j="0"><b>ax + b</b> (a ≠ 0) s’annule en <b>−b/a</b>.</div>
+ <div class="box" data-j="1"><b>a &gt; 0</b> : négatif pour x &lt; −b/a, positif pour x &gt; −b/a.</div>
+ <div class="box" data-j="2"><b>a &lt; 0</b> : positif pour x &lt; −b/a, négatif pour x &gt; −b/a.</div>
+ <div class="box" data-j="3">r(x) = (2 − 3x)(x − 1) : zéros <b>2/3</b> et <b>1</b></div>
+ <div class="box" data-j="4"><div class="w"><table><tr><th>x</th><th>x &lt; 2/3</th><th>2/3 &lt; x &lt; 1</th><th>x &gt; 1</th></tr><tr><td>2 − 3x</td><td>+</td><td>−</td><td>−</td></tr><tr><td>x − 1</td><td>−</td><td>−</td><td>+</td></tr><tr><td>r(x)</td><td><b>−</b></td><td><b>+</b></td><td><b>−</b></td></tr></table></div></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Fractions rationnelles</h2>
+ <div class="box" data-j="0"><b>Fraction rationnelle</b> : numérateur et dénominateur sont des polynômes.</div>
+ <div class="box big" data-j="1">G(x) = <span class="fr"><span>−2x³ − x² + 4x + 3</span><span>x² − x − 2</span></span></div>
+ <div class="box" data-j="2">x² − x − 2 = (x − 2)(x + 1) → <b class="ok">D = ℝ − {−1 ; 2}</b></div>
+ <div class="box" data-j="3">3/2 est un zéro du numérateur m : m(3/2) = 0<br>m(x) = (x − 3/2)·<b>(−2)(x + 1)²</b></div>
+ <div class="box" data-j="4">Sur D : <b class="ok">G(x) = <span class="fr"><span>(x + 1)(−2x + 3)</span><span>x − 2</span></span></b><br>−1 annule aussi le dénominateur : le seul zéro de G est <b>3/2</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Signe de G</h2>
+ <div class="box" data-j="0">On étudie le signe de G(x) = <span class="fr"><span>(x + 1)(−2x + 3)</span><span>x − 2</span></span> sur D (−1 et 2 exclus).</div>
+ <div class="box" data-j="1"><div class="w"><table><tr><th>x</th><th>&lt; −1</th><th>]−1 ; 3/2[</th><th>]3/2 ; 2[</th><th>&gt; 2</th></tr><tr><td>x + 1</td><td>−</td><td>+</td><td>+</td><td>+</td></tr><tr><td>−2x + 3</td><td>+</td><td>+</td><td>−</td><td>−</td></tr><tr><td>x − 2</td><td>−</td><td>−</td><td>−</td><td>+</td></tr><tr><td>G(x)</td><td><b>+</b></td><td><b>−</b></td><td><b>+</b></td><td><b>−</b></td></tr></table></div></div>
+ <div class="box" data-j="2">G(x) &gt; 0 pour x &lt; −1, et pour 3/2 &lt; x &lt; 2.</div>
+ <div class="box" data-j="3"><b class="ok">G(x) &gt; 0 ⟺ x ∈ ]−∞ ; −1[ ∪ ]3/2 ; 2[</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Autre exemple</h2>
+ <div class="box big" data-j="0">F(x) = <span class="fr"><span>x³ − 6x² + 11x − 6</span><span>x² + x − 2</span></span></div>
+ <div class="box" data-j="1">x² + x − 2 = (x − 1)(x + 2) → <b class="ok">E = ℝ − {−2 ; 1}</b></div>
+ <div class="box" data-j="2">k(1) = 1 − 6 + 11 − 6 = 0, donc k(x) = (x − 1)(x² − 5x + 6) = (x − 1)(x − 2)(x − 3)</div>
+ <div class="box" data-j="3">Sur E : <b class="ok">F(x) = <span class="fr"><span>(x − 2)(x − 3)</span><span>x + 2</span></span></b></div>
+ <div class="box" data-j="4"><div class="w"><table><tr><th>x</th><th>&lt; −2</th><th>]−2 ; 2[</th><th>]2 ; 3[</th><th>&gt; 3</th></tr><tr><td>F(x)</td><td><b>−</b></td><td><b>+</b></td><td><b>−</b></td><td><b>+</b></td></tr></table></div><small>On exclut aussi 1 (hors de E).</small></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">À retenir</h2>
+ <div class="box" data-j="0">Un zéro α d’un polynôme permet de <b>factoriser par (x − α)</b>.</div>
+ <div class="box" data-j="1">Second degré : la <b>forme canonique</b> et β disent si on peut factoriser.</div>
+ <div class="box" data-j="2">Signe d’une fraction rationnelle : <b>factoriser</b>, <b>exclure</b> les valeurs interdites, dresser un <b>tableau de signes</b>.</div>
+ <div class="box" data-j="3">Bravo, tu as terminé la séquence ! 🎉</div>
+</section>
+
+</div>
+<div class="cap" id="cap" aria-live="polite"></div>
+<div class="dots" id="dots"></div>
+<div class="bar">
+ <button id="pv" aria-label="Diapositive précédente">⏮</button>
+ <button id="pl" aria-label="Lecture ou pause">▶ Lire</button>
+ <button id="nx" aria-label="Diapositive suivante">⏭</button>
+ <button id="vt" aria-label="Vitesse de la voix">Normal</button>
+</div>
+<script>
+(function(){
+"use strict";
+var slides=[].slice.call(document.querySelectorAll(".slide"));
+var N=[
+["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas étudier les polynômes et les fractions rationnelles : zéros, factorisation et signe."],
+["Un monôme est une fonction de la forme a x puissance n. Un polynôme est une somme de monômes.","Prenons f de x égale 1 moins 3 x, fois moins x plus 2, plus x fois x au carré moins x, plus 2.","On développe, on réduit et on ordonne : f de x égale x au cube, plus 2 x au carré, moins 7 x, plus 4.","Le monôme de degré 2 est 2 x au carré. Le coefficient du monôme de degré 3 est 1. Le terme constant est 4. Le degré de f est 3.","Deux polynômes sont égaux s’ils ont le même degré et les mêmes coefficients, degré par degré. Le degré d’un produit est la somme des degrés."],
+["Un zéro, ou racine, d’un polynôme P est un nombre alpha tel que P de alpha égale 0.","Prenons P de x égale x au carré moins racine de 2 fois x. P de 2 vaut 4 moins 2 racine de 2. P de moins racine de 2 vaut 4. P de racine de 2 vaut 0.","Donc racine de 2 est un zéro de P.","Propriété : alpha est un zéro d’un polynôme p de degré n, si et seulement si p de x égale x moins alpha, fois q de x, où q est un polynôme de degré n moins 1.","Autre exemple : R de x égale 2 x moins 3 x au carré. R de x égale 0 équivaut à x égale 0, ou x égale deux tiers."],
+["Pour factoriser un polynôme par x moins alpha, on utilise la division euclidienne, ou les coefficients indéterminés.","Prenons p de x égale x au cube moins x au carré plus 3 x moins 10. p de 2 égale 8 moins 4 plus 6 moins 10, soit 0 : 2 est un zéro.","Division par x moins 2. x au cube divisé par x donne x au carré, il reste x au carré plus 3 x moins 10. Puis x donne x, il reste 5 x moins 10. Puis 5, et il reste 0.","Le quotient est q de x égale x au carré plus x plus 5.","Autre méthode : on pose q de x égale a x au carré plus b x plus c, et on développe x moins 2, fois q de x. On identifie : a égale 1, b moins 2 a égale moins 1, c moins 2 b égale 3, et moins 2 c égale moins 10.","On trouve a égale 1, b égale 1, c égale 5. C’est le même quotient : p de x égale x moins 2, fois x au carré plus x plus 5."],
+["Un polynôme du second degré s’écrit a x au carré plus b x plus c, avec a différent de 0.","On le met sous forme canonique : a fois, x plus b sur 2 a, au carré, moins bêta, où bêta égale b au carré moins 4 a c, sur 4 a au carré.","Si bêta est négatif, on ne peut pas factoriser. Si bêta est nul, p de x égale a fois x plus b sur 2 a, au carré. Si bêta est positif, on factorise avec x plus b sur 2 a, moins racine de bêta, et x plus b sur 2 a, plus racine de bêta.","Exemple : x au carré moins 3 x plus 2 égale x moins 3 sur 2, au carré, moins un quart. Bêta vaut un quart : on factorise en x moins 1, fois x moins 2.","Autre exemple : 2 x au carré plus 7 x plus 29. Ici b au carré moins 4 a c vaut moins 183. Bêta est négatif : on ne peut pas factoriser."],
+["Un polynôme de degré 1 s’écrit a x plus b, avec a différent de 0. Il s’annule en moins b sur a.","Si a est positif, a x plus b est négatif avant moins b sur a, et positif après.","Si a est négatif, c’est l’inverse : positif avant, négatif après.","Étudions r de x égale 2 moins 3 x, fois x moins 1. Les zéros sont deux tiers et 1.","On dresse le tableau de signes : r de x est négatif avant deux tiers, positif entre deux tiers et 1, négatif après 1."],
+["Une fraction rationnelle est une fraction dont le numérateur et le dénominateur sont des polynômes.","Prenons G de x égale moins 2 x au cube moins x au carré plus 4 x plus 3, sur x au carré moins x moins 2.","Le dénominateur s’écrit x moins 2, fois x plus 1. L’ensemble de définition est donc les réels privés de moins 1 et de 2.","Au numérateur, trois demis est un zéro. Par division, on trouve moins 2 x au carré moins 4 x moins 2, c’est-à-dire moins 2 fois x plus 1, au carré.","On simplifie sur D : G de x égale x plus 1, fois moins 2 x plus 3, sur x moins 2. Moins 1 annule aussi le dénominateur : le seul zéro de G est trois demis."],
+["Pour étudier le signe de G, on utilise la forme simplifiée, en excluant moins 1 et 2.","Les valeurs importantes sont moins 1, trois demis et 2. On dresse le tableau de signes.","Le signe de G est : positif avant moins 1, négatif entre moins 1 et trois demis, positif entre trois demis et 2, et négatif après 2.","Donc G de x est strictement positif sur l’union de moins l’infini, moins 1, et de trois demis, 2."],
+["Prenons F de x égale x au cube moins 6 x au carré plus 11 x moins 6, sur x au carré plus x moins 2.","Le dénominateur se factorise : x moins 1, fois x plus 2. L’ensemble de définition est les réels privés de moins 2 et de 1.","Au numérateur, 1 est un zéro, car 1 moins 6 plus 11 moins 6 égale 0. Le quotient est x au carré moins 5 x plus 6, c’est-à-dire x moins 2, fois x moins 3.","On simplifie : F de x égale x moins 2, fois x moins 3, sur x plus 2, sur E.","Le signe : négatif avant moins 2, positif entre moins 2 et 2, négatif entre 2 et 3, positif après 3. Sans oublier d’exclure 1."],
+["À retenir. Un zéro alpha d’un polynôme permet de factoriser par x moins alpha.","Pour le second degré, la forme canonique et bêta disent si on peut factoriser.","Pour le signe d’une fraction rationnelle, on factorise, on exclut les valeurs interdites, et on dresse un tableau de signes.","Bravo, tu as terminé la séquence !"]
+];
+var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
+var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
+var cap=document.getElementById("cap"),pl=document.getElementById("pl"),vt=document.getElementById("vt"),dots=document.getElementById("dots");
+slides.forEach(function(){dots.appendChild(document.createElement("i"));});
+function parle(t){return t.replace(/\b[A-Z]{2,3}\b/g,function(m){return m.split("").join(" ");});}
+function voix(){var l=synth&&synth.getVoices?synth.getVoices():[],p=null;for(var x=0;x<l.length;x++){var c=(l[x].lang||"").replace("_","-").toLowerCase();if(c==="fr-fr")return l[x];if(!p&&c.indexOf("fr")===0)p=l[x];}return p;}
+function maj(){pl.textContent=lect?"⏸ Pause":"▶ Lire";vt.textContent=VIT[vit].n;[].forEach.call(dots.children,function(d,x){d.classList.toggle("on",x===k);});}
+function reveler(){var dernier=null;[].forEach.call(slides[k].querySelectorAll("[data-j]"),function(e){if(+e.getAttribute("data-j")<=j&&!e.classList.contains("v")){e.classList.add("v");if(e.tagName!=="path"&&e.tagName!=="circle"&&e.tagName!=="text"&&e.tagName!=="g"){dernier=e;}}});if(dernier&&dernier.scrollIntoView&&j>0){dernier.scrollIntoView({block:"nearest",behavior:"smooth"});}}
+function show(n){k=Math.max(0,Math.min(slides.length-1,n));j=0;slides.forEach(function(s,x){s.classList.toggle("on",x===k);[].forEach.call(s.querySelectorAll("[data-j].v"),function(e){e.classList.remove("v");});});cap.textContent=N[k][0];reveler();document.querySelector(".stage").scrollTop=0;maj();}
+function stop(){jeton++;try{if(synth)synth.cancel();}catch(e){}}
+function lancer(depuisDebut){if(depuisDebut){show(0);}stop();lect=true;maj();var t=jeton;setTimeout(function(){dire(t);},80);}
+function pause(){lect=false;stop();maj();}
+function dire(t){
+ if(t!==jeton||!lect){return;}
+ if(j>=N[k].length){
+  if(k<slides.length-1){setTimeout(function(){if(t===jeton&&lect){show(k+1);lancer(false);}},1200);}
+  else{lect=false;maj();}
+  return;
+ }
+ var txt=N[k][j];cap.textContent=txt;reveler();
+ var fin=false,g;
+ function ok(){if(fin||t!==jeton){return;}fin=true;clearTimeout(g);j++;dire(t);}
+ if(!synth||!window.SpeechSynthesisUtterance){g=setTimeout(ok,1500+txt.length*70/VIT[vit].r);return;}
+ var u=new SpeechSynthesisUtterance(parle(txt));
+ u.lang="fr-FR";u.rate=VIT[vit].r;var v=voix();if(v){u.voice=v;}
+ u.onend=ok;
+ u.onerror=function(e){if(e&&(e.error==="canceled"||e.error==="interrupted")){return;}ok();};
+ synth.speak(u);
+ g=setTimeout(function(){try{synth.cancel();}catch(e){}ok();},6000+txt.length*150/VIT[vit].r);
+}
+window.lancer=lancer;
+pl.onclick=function(){if(lect){pause();}else{lancer(false);}};
+document.getElementById("pv").onclick=function(){show(k-1);if(lect){lancer(false);}};
+document.getElementById("nx").onclick=function(){show(k+1);if(lect){lancer(false);}};
+vt.onclick=function(){vit=(vit+1)%VIT.length;maj();if(lect){lancer(false);}};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){document.getElementById("nx").click();}else if(e.key==="ArrowLeft"){document.getElementById("pv").click();}else if(e.key===" "){e.preventDefault();pl.click();}});
+window.addEventListener("pagehide",function(){stop();});
+show(0);
+})();
+</script>
+</body>
+</html>
