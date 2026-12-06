@@ -1,1 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Applications – Campus Flex</title>
+<style>
+:root{--ink:#8b2338;--paper:#f8f2f3;--card:#fff;--text:#2b1b1f;--muted:#7a6a6e;--line:#e3cdd2;--ok:#1e7a4c}
+@media(prefers-color-scheme:dark){:root{--ink:#f0a3b3;--paper:#1c1416;--card:#271c1f;--text:#f3e9eb;--muted:#b9a5aa;--line:#4a3a3e;--ok:#6fd3a0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;font-family:Roboto,system-ui,sans-serif;color:var(--text);background:var(--paper);background-image:linear-gradient(rgba(139,35,56,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,35,56,.07) 1px,transparent 1px);background-size:22px 22px}
+.top{padding:10px 14px 0;font-size:.8rem;color:var(--muted);font-weight:700}
+.stage{flex:1;overflow:auto;padding:6px 14px 10px}
+.slide{display:none;max-width:560px;margin:0 auto}
+.slide.on{display:block}
+h2{margin:6px 0 10px;font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:2rem;line-height:1.1;color:var(--ink)}
+svg{display:block;width:100%;max-width:330px;margin:6px auto;overflow:visible}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.6;font-size:1.05rem}
+.big{font-size:1.25rem;text-align:center}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
+.ok{color:var(--ok);font-weight:700}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1.5px solid var(--ink);padding:5px 3px;text-align:center}th{color:var(--ink)}
+ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
+.go{display:block;margin:14px auto 0;min-height:52px;padding:10px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.r{opacity:0}
+.slide.on .r{animation:ap .6s both;animation-delay:var(--d,0s)}
+@keyframes ap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tr{fill:none;stroke-width:3;stroke-linecap:round}
+[data-j]{opacity:0}
+[data-j].v{animation:ap .6s both}
+.tr[data-j]{opacity:1;stroke-dasharray:240;stroke-dashoffset:240}
+.tr[data-j].v{animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cap{margin:0 14px;min-height:3.6em;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px;background:var(--card);font-size:.95rem;display:flex;align-items:center}
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar button{min-height:46px;min-width:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.bar #pl{background:var(--ink);color:var(--paper);min-width:96px}
+.dots{display:flex;gap:5px;justify-content:center;padding-top:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+@media(prefers-reduced-motion:reduce){.r,[data-j]{animation:none!important;opacity:1}.tr[data-j]{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<div class="top">Campus Flex · Mathématiques 2nde D · SA 2 — Séquence 3</div>
+<div class="stage">
 
+<section class="slide on">
+ <h2 class="r">Applications</h2>
+ <div class="box r" style="--d:.5s"><b>Application</b>, <b>injection</b>, <b>surjection</b>, <b>bijection</b> et bijection réciproque.</div>
+ <button class="go r" style="--d:1s" onclick="lancer(true)">▶ Lancer la leçon</button>
+</section>
+
+<section class="slide">
+ <h2 class="r">Notion d’application</h2>
+ <div class="box" data-j="0">A et B non vides. Une <b>application</b> de A vers B associe à <b>chaque</b> élément de A <b class="ok">un et un seul</b> élément de B.</div>
+ <div class="box" data-j="1"><svg viewBox="0 0 300 134" role="img" aria-label="Application : chaque élément de A a une flèche"><ellipse cx="70" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><ellipse cx="230" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><g fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle"><text x="70" y="130">A</text><text x="230" y="130">B</text></g><g fill="var(--text)" font-size="13" font-weight="700"><circle cx="76" cy="30" r="3.5"/><text x="64" y="34" text-anchor="end">1</text><circle cx="76" cy="62" r="3.5"/><text x="64" y="66" text-anchor="end">2</text><circle cx="76" cy="94" r="3.5"/><text x="64" y="98" text-anchor="end">3</text><circle cx="224" cy="30" r="3.5"/><text x="236" y="34">a</text><circle cx="224" cy="62" r="3.5"/><text x="236" y="66">b</text><circle cx="224" cy="94" r="3.5"/><text x="236" y="98">c</text></g><line class="tr" data-j="1" pathLength="240" x1="80" y1="30" x2="209.0" y2="30.0" stroke="var(--ok)"/><polygon data-j="1" points="218.0,30.0 209.0,33.8 209.0,26.2" fill="var(--ok)"/><line class="tr" data-j="1" pathLength="240" x1="80" y1="62" x2="209.2" y2="32.0" stroke="var(--ok)"/><polygon data-j="1" points="218.0,30.0 210.1,35.7 208.4,28.3" fill="var(--ok)"/><line class="tr" data-j="1" pathLength="240" x1="80" y1="94" x2="209.0" y2="94.0" stroke="var(--ok)"/><polygon data-j="1" points="218.0,94.0 209.0,97.8 209.0,90.2" fill="var(--ok)"/></svg></div>
+ <div class="box" data-j="1">✓ Chaque élément de A a exactement une flèche : <b class="ok">application</b>.</div>
+ <div class="box" data-j="2"><svg viewBox="0 0 300 134" role="img" aria-label="Pas une application : 1 a deux flèches, 2 aucune"><ellipse cx="70" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><ellipse cx="230" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><g fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle"><text x="70" y="130">A</text><text x="230" y="130">B</text></g><g fill="var(--text)" font-size="13" font-weight="700"><circle cx="76" cy="30" r="3.5"/><text x="64" y="34" text-anchor="end">1</text><circle cx="76" cy="62" r="3.5"/><text x="64" y="66" text-anchor="end">2</text><circle cx="76" cy="94" r="3.5"/><text x="64" y="98" text-anchor="end">3</text><circle cx="224" cy="30" r="3.5"/><text x="236" y="34">a</text><circle cx="224" cy="62" r="3.5"/><text x="236" y="66">b</text><circle cx="224" cy="94" r="3.5"/><text x="236" y="98">c</text></g><line class="tr" data-j="2" pathLength="240" x1="80" y1="30" x2="209.0" y2="30.0" stroke="var(--ok)"/><polygon data-j="2" points="218.0,30.0 209.0,33.8 209.0,26.2" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="80" y1="30" x2="209.2" y2="60.0" stroke="var(--ok)"/><polygon data-j="2" points="218.0,62.0 208.4,63.7 210.1,56.3" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="80" y1="94" x2="209.0" y2="94.0" stroke="var(--ok)"/><polygon data-j="2" points="218.0,94.0 209.0,97.8 209.0,90.2" fill="var(--ok)"/></svg></div>
+ <div class="box" data-j="2">✗ 1 a deux images et 2 n’en a aucune : <b>pas une application</b>.</div>
+ <div class="box" data-j="3">Une fonction numérique f est une application si <b class="ok">D<sub>f</sub> = ensemble de départ</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Reconnaître une application</h2>
+ <div class="box" data-j="0">On compare l’ensemble de définition D à l’<b>ensemble de départ</b>.</div>
+ <div class="box" data-j="1">f : [−2 ; 5] → [−5 ; 9], x ↦ −2x + 5<br>D<sub>f</sub> = [−2 ; 5] ✓ <b class="ok">application</b></div>
+ <div class="box" data-j="2">g : ℝ − {√2} → ℝ, x ↦ <span class="fr"><span>−1</span><span>x² − 2</span></span><br>D<sub>g</sub> = ℝ − {−√2 ; √2} ≠ départ ✗ <b>pas une application</b></div>
+ <div class="box" data-j="3">h : ]−∞ ; 2] → ℝ, x ↦ <span class="fr"><span>3x − 1</span><span>x² + 2</span></span><br>x² + 2 ≠ 0 : D<sub>h</sub> = ]−∞ ; 2] ✓ <b class="ok">application</b><br>i : ]−∞ ; 1] → ℝ, x ↦ √(1 − x) : D<sub>i</sub> = ]−∞ ; 1] ✓ <b class="ok">application</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Injection</h2>
+ <div class="box" data-j="0">f est <b>injective</b> si tout élément de F a <b class="ok">au plus un</b> antécédent par f dans E.</div>
+ <div class="box" data-j="1"><svg viewBox="0 0 300 134" role="img" aria-label="Application injective : c n’a pas d’antécédent"><ellipse cx="70" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><ellipse cx="230" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><g fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle"><text x="70" y="130">A</text><text x="230" y="130">B</text></g><g fill="var(--text)" font-size="13" font-weight="700"><circle cx="76" cy="46" r="3.5"/><text x="64" y="50" text-anchor="end">1</text><circle cx="76" cy="82" r="3.5"/><text x="64" y="86" text-anchor="end">2</text><circle cx="224" cy="30" r="3.5"/><text x="236" y="34">a</text><circle cx="224" cy="62" r="3.5"/><text x="236" y="66">b</text><circle cx="224" cy="94" r="3.5"/><text x="236" y="98">c</text></g><line class="tr" data-j="1" pathLength="240" x1="80" y1="46" x2="209.1" y2="31.0" stroke="var(--ok)"/><polygon data-j="1" points="218.0,30.0 209.5,34.8 208.6,27.3" fill="var(--ok)"/><line class="tr" data-j="1" pathLength="240" x1="80" y1="82" x2="209.1" y2="63.3" stroke="var(--ok)"/><polygon data-j="1" points="218.0,62.0 209.6,67.1 208.5,59.5" fill="var(--ok)"/></svg></div>
+ <div class="box" data-j="1">Chaque élément de B reçoit <b>au plus une</b> flèche ✓ (c n’en reçoit aucune : ce n’est pas gênant).</div>
+ <div class="box" data-j="2">f injective ⟺ <b>f(a) = f(b) ⟹ a = b</b></div>
+ <div class="box" data-j="3">f(x) = 2x + 3 : f(a) = f(b) ⟹ 2a + 3 = 2b + 3<br>⟹ 2a = 2b ⟹ a = b. <b class="ok">f est injective.</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Surjection</h2>
+ <div class="box" data-j="0">f est <b>surjective</b> si tout élément de F a <b class="ok">au moins un</b> antécédent par f dans E.</div>
+ <div class="box" data-j="1"><svg viewBox="0 0 300 134" role="img" aria-label="Application surjective : a et b reçoivent chacun une flèche"><ellipse cx="70" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><ellipse cx="230" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><g fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle"><text x="70" y="130">A</text><text x="230" y="130">B</text></g><g fill="var(--text)" font-size="13" font-weight="700"><circle cx="76" cy="30" r="3.5"/><text x="64" y="34" text-anchor="end">1</text><circle cx="76" cy="62" r="3.5"/><text x="64" y="66" text-anchor="end">2</text><circle cx="76" cy="94" r="3.5"/><text x="64" y="98" text-anchor="end">3</text><circle cx="224" cy="46" r="3.5"/><text x="236" y="50">a</text><circle cx="224" cy="82" r="3.5"/><text x="236" y="86">b</text></g><line class="tr" data-j="1" pathLength="240" x1="80" y1="30" x2="209.1" y2="45.0" stroke="var(--ok)"/><polygon data-j="1" points="218.0,46.0 208.6,48.7 209.5,41.2" fill="var(--ok)"/><line class="tr" data-j="1" pathLength="240" x1="80" y1="62" x2="209.1" y2="47.0" stroke="var(--ok)"/><polygon data-j="1" points="218.0,46.0 209.5,50.8 208.6,43.3" fill="var(--ok)"/><line class="tr" data-j="1" pathLength="240" x1="80" y1="94" x2="209.0" y2="82.8" stroke="var(--ok)"/><polygon data-j="1" points="218.0,82.0 209.4,86.6 208.7,79.0" fill="var(--ok)"/></svg></div>
+ <div class="box" data-j="1">Chaque élément de B reçoit <b>au moins une</b> flèche ✓</div>
+ <div class="box" data-j="2">f surjective ⟺ <b>∀ y ∈ F, ∃ x ∈ E : y = f(x)</b></div>
+ <div class="box" data-j="3">g(x) = 4x − 5 (ℝ → ℝ) : y = 4x − 5 ⟹ x = <span class="fr"><span>y + 5</span><span>4</span></span> ∈ ℝ. <b class="ok">g est surjective.</b></div>
+ <div class="box" data-j="4">h(x) = <span class="fr"><span>2x + 1</span><span>x − 3</span></span> (ℝ − {3} → ℝ) :<br>y = h(x) ⟹ x = <span class="fr"><span>1 + 3y</span><span>y − 2</span></span>, avec y ≠ 2</div>
+ <div class="box" data-j="5">y = 2 n’a pas d’antécédent : h n’est pas surjective vers ℝ, mais elle l’est vers <b class="ok">ℝ − {2}</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Bijection</h2>
+ <div class="box" data-j="0">f est <b>bijective</b> si elle est <b class="ok">injective et surjective</b>.</div>
+ <div class="box" data-j="1">⟺ tout y de F a <b>un et un seul</b> antécédent : ∀ y ∈ F, ∃! x ∈ E : y = f(x)</div>
+ <div class="box" data-j="2"><svg viewBox="0 0 300 134" role="img" aria-label="Bijection : chaque élément de B reçoit exactement une flèche"><ellipse cx="70" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><ellipse cx="230" cy="62" rx="44" ry="52" fill="none" stroke="var(--ink)" stroke-width="2"/><g fill="var(--ink)" font-size="13" font-weight="700" text-anchor="middle"><text x="70" y="130">A</text><text x="230" y="130">B</text></g><g fill="var(--text)" font-size="13" font-weight="700"><circle cx="76" cy="30" r="3.5"/><text x="64" y="34" text-anchor="end">1</text><circle cx="76" cy="62" r="3.5"/><text x="64" y="66" text-anchor="end">2</text><circle cx="76" cy="94" r="3.5"/><text x="64" y="98" text-anchor="end">3</text><circle cx="224" cy="30" r="3.5"/><text x="236" y="34">a</text><circle cx="224" cy="62" r="3.5"/><text x="236" y="66">b</text><circle cx="224" cy="94" r="3.5"/><text x="236" y="98">c</text></g><line class="tr" data-j="2" pathLength="240" x1="80" y1="30" x2="209.2" y2="60.0" stroke="var(--ok)"/><polygon data-j="2" points="218.0,62.0 208.4,63.7 210.1,56.3" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="80" y1="62" x2="209.2" y2="92.0" stroke="var(--ok)"/><polygon data-j="2" points="218.0,94.0 208.4,95.7 210.1,88.3" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="80" y1="94" x2="209.8" y2="33.8" stroke="var(--ok)"/><polygon data-j="2" points="218.0,30.0 211.4,37.2 208.2,30.3" fill="var(--ok)"/></svg></div>
+ <div class="box" data-j="3">f : ℝ − {3} → ℝ − {2}, x ↦ <span class="fr"><span>2x + 1</span><span>x − 3</span></span></div>
+ <div class="box" data-j="4">Injective : (2a + 1)(b − 3) = (2b + 1)(a − 3)<br>⟹ −6a + b = −6b + a ⟹ −7a = −7b ⟹ a = b</div>
+ <div class="box" data-j="5">Surjective : x = <span class="fr"><span>1 + 3y</span><span>y − 2</span></span> existe et x ≠ 3 (sinon 1 = −6). Donc <b class="ok">f est bijective</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Bijection réciproque</h2>
+ <div class="box" data-j="0">f : E → F bijective. L’application <b>F → E, y ↦ x</b> est la <b class="ok">bijection réciproque</b> de f, notée <b>f⁻¹</b>.</div>
+ <div class="box" data-j="1">f(x) = <span class="fr"><span>2x + 1</span><span>x − 3</span></span> : &nbsp; y = f(x) ⟺ x = <span class="fr"><span>1 + 3y</span><span>y − 2</span></span></div>
+ <div class="box" data-j="2"><b class="ok">f⁻¹ : ℝ − {2} → ℝ − {3}</b><br>y ↦ <span class="fr"><span>1 + 3y</span><span>y − 2</span></span></div>
+ <div class="box" data-j="3">Vérification : f(4) = 9 et f⁻¹(9) = 28/7 = <b class="ok">4</b> ✓</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">À retenir</h2>
+ <div class="box" data-j="0"><div class="w"><table><tr><th>Notion</th><th>Antécédents de y ∈ F</th></tr><tr><td>Injective</td><td>au plus 1</td></tr><tr><td>Surjective</td><td>au moins 1</td></tr><tr><td>Bijective</td><td>exactement 1</td></tr></table></div></div>
+ <div class="box" data-j="1">Bijective = <b>injective + surjective</b>.</div>
+ <div class="box" data-j="2">Une bijection a une <b>bijection réciproque</b> f⁻¹ : F → E.</div>
+ <div class="box" data-j="3">Bravo, tu as terminé la séquence ! 🎉</div>
+</section>
+
+</div>
+<div class="cap" id="cap" aria-live="polite"></div>
+<div class="dots" id="dots"></div>
+<div class="bar">
+ <button id="pv" aria-label="Diapositive précédente">⏮</button>
+ <button id="pl" aria-label="Lecture ou pause">▶ Lire</button>
+ <button id="nx" aria-label="Diapositive suivante">⏭</button>
+ <button id="vt" aria-label="Vitesse de la voix">Normal</button>
+</div>
+<script>
+(function(){
+"use strict";
+var slides=[].slice.call(document.querySelectorAll(".slide"));
+var N=[
+["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas découvrir les applications, puis les injections, les surjections et les bijections."],
+["Une application d’un ensemble A vers un ensemble B est une correspondance qui, à chaque élément de A, associe un et un seul élément de B.","Voici un exemple : chaque élément de A a exactement une flèche. C’est une application.","Ici, ce n’est pas une application : l’élément 1 a deux images, et l’élément 2 n’en a aucune.","Pour une fonction numérique f, c’est une application si son ensemble de définition est égal à son ensemble de départ."],
+["Précisons lesquelles de ces fonctions sont des applications. On compare l’ensemble de définition à l’ensemble de départ.","La fonction f va de moins 2, 5 vers moins 5, 9, avec f de x égale moins 2 x plus 5. Son ensemble de définition est moins 2, 5 : c’est une application.","La fonction g va de l’ensemble des réels privé de racine de 2 vers les réels, avec g de x égale moins 1 sur x au carré moins 2. Son ensemble de définition est les réels privés de moins racine de 2 et de racine de 2. Ce n’est pas l’ensemble de départ : ce n’est pas une application.","La fonction h, avec h de x égale 3 x moins 1 sur x au carré plus 2, est définie sur tout moins l’infini, 2 : c’est une application. De même, i de x égale racine de 1 moins x, sur moins l’infini, 1, est une application."],
+["Une application f de E vers F est injective si tout élément de F a au plus un antécédent par f dans E.","Sur ce schéma, chaque élément de B reçoit au plus une flèche : l’application est injective. L’élément c n’a pas d’antécédent, et ce n’est pas gênant.","On peut aussi écrire : si f de a égale f de b, alors a égale b.","Exemple : f de x égale 2 x plus 3. Si f de a égale f de b, alors 2 a plus 3 égale 2 b plus 3, donc 2 a égale 2 b, donc a égale b. La fonction f est injective."],
+["Une application f est surjective si tout élément de F a au moins un antécédent par f dans E.","Sur ce schéma, chaque élément de B reçoit au moins une flèche : l’application est surjective, même si deux éléments de A ont la même image.","Autrement dit : pour tout y de F, il existe x dans E tel que y égale f de x.","Exemple : g de x égale 4 x moins 5, des réels vers les réels. Pour y quelconque, y égale 4 x moins 5 donne x égal y plus 5, sur 4, qui est bien un réel. La fonction g est surjective.","Autre exemple : h de x égale 2 x plus 1, sur x moins 3, définie sur les réels privés de 3. En résolvant, on trouve x égal 1 plus 3 y, sur y moins 2, avec y différent de 2.","La valeur y égale 2 n’a pas d’antécédent. La fonction h n’est donc pas surjective vers les réels, mais elle l’est vers les réels privés de 2."],
+["Une application f est bijective si elle est à la fois injective et surjective.","Cela revient à dire que tout élément de F a un et un seul antécédent dans E.","Sur ce schéma, chaque élément de B reçoit exactement une flèche : c’est une bijection.","Exemple : f de x égale 2 x plus 1, sur x moins 3, des réels privés de 3 vers les réels privés de 2.","Injectivité : si f de a égale f de b, on développe et on trouve moins 7 a égale moins 7 b, donc a égale b.","Surjectivité : pour y différent de 2, x égal 1 plus 3 y, sur y moins 2, est un réel différent de 3. Donc f est surjective, et finalement bijective."],
+["Si f est une bijection de E vers F, tout y de F a un et un seul antécédent x. L’application qui à y associe x est la bijection réciproque de f, notée f moins 1.","Pour f de x égale 2 x plus 1, sur x moins 3, on a résolu y égale f de x, et trouvé x égal 1 plus 3 y, sur y moins 2.","La bijection réciproque est donc f moins 1, des réels privés de 2 vers les réels privés de 3, qui à y associe 1 plus 3 y, sur y moins 2.","Vérifions : f de 4 égale 9, et f moins 1 de 9 égale 28 sur 7, soit 4. On retrouve bien 4."],
+["À retenir. Application, injection, surjection, bijection : à chaque fois, on regarde le nombre d’antécédents.","Au plus un : injective. Au moins un : surjective. Exactement un : bijective.","Une bijection a une bijection réciproque, qui échange les rôles de E et de F.","Bravo, tu as terminé la séquence !"]
+];
+var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
+var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
+var cap=document.getElementById("cap"),pl=document.getElementById("pl"),vt=document.getElementById("vt"),dots=document.getElementById("dots");
+slides.forEach(function(){dots.appendChild(document.createElement("i"));});
+function parle(t){return t.replace(/\b[A-Z]{2,3}\b/g,function(m){return m.split("").join(" ");});}
+function voix(){var l=synth&&synth.getVoices?synth.getVoices():[],p=null;for(var x=0;x<l.length;x++){var c=(l[x].lang||"").replace("_","-").toLowerCase();if(c==="fr-fr")return l[x];if(!p&&c.indexOf("fr")===0)p=l[x];}return p;}
+function maj(){pl.textContent=lect?"⏸ Pause":"▶ Lire";vt.textContent=VIT[vit].n;[].forEach.call(dots.children,function(d,x){d.classList.toggle("on",x===k);});}
+function reveler(){var dernier=null;[].forEach.call(slides[k].querySelectorAll("[data-j]"),function(e){if(+e.getAttribute("data-j")<=j&&!e.classList.contains("v")){e.classList.add("v");if(e.tagName!=="path"&&e.tagName!=="circle"&&e.tagName!=="text"&&e.tagName!=="g"){dernier=e;}}});if(dernier&&dernier.scrollIntoView&&j>0){dernier.scrollIntoView({block:"nearest",behavior:"smooth"});}}
+function show(n){k=Math.max(0,Math.min(slides.length-1,n));j=0;slides.forEach(function(s,x){s.classList.toggle("on",x===k);[].forEach.call(s.querySelectorAll("[data-j].v"),function(e){e.classList.remove("v");});});cap.textContent=N[k][0];reveler();document.querySelector(".stage").scrollTop=0;maj();}
+function stop(){jeton++;try{if(synth)synth.cancel();}catch(e){}}
+function lancer(depuisDebut){if(depuisDebut){show(0);}stop();lect=true;maj();var t=jeton;setTimeout(function(){dire(t);},80);}
+function pause(){lect=false;stop();maj();}
+function dire(t){
+ if(t!==jeton||!lect){return;}
+ if(j>=N[k].length){
+  if(k<slides.length-1){setTimeout(function(){if(t===jeton&&lect){show(k+1);lancer(false);}},1200);}
+  else{lect=false;maj();}
+  return;
+ }
+ var txt=N[k][j];cap.textContent=txt;reveler();
+ var fin=false,g;
+ function ok(){if(fin||t!==jeton){return;}fin=true;clearTimeout(g);j++;dire(t);}
+ if(!synth||!window.SpeechSynthesisUtterance){g=setTimeout(ok,1500+txt.length*70/VIT[vit].r);return;}
+ var u=new SpeechSynthesisUtterance(parle(txt));
+ u.lang="fr-FR";u.rate=VIT[vit].r;var v=voix();if(v){u.voice=v;}
+ u.onend=ok;
+ u.onerror=function(e){if(e&&(e.error==="canceled"||e.error==="interrupted")){return;}ok();};
+ synth.speak(u);
+ g=setTimeout(function(){try{synth.cancel();}catch(e){}ok();},6000+txt.length*150/VIT[vit].r);
+}
+window.lancer=lancer;
+pl.onclick=function(){if(lect){pause();}else{lancer(false);}};
+document.getElementById("pv").onclick=function(){show(k-1);if(lect){lancer(false);}};
+document.getElementById("nx").onclick=function(){show(k+1);if(lect){lancer(false);}};
+vt.onclick=function(){vit=(vit+1)%VIT.length;maj();if(lect){lancer(false);}};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){document.getElementById("nx").click();}else if(e.key==="ArrowLeft"){document.getElementById("pv").click();}else if(e.key===" "){e.preventDefault();pl.click();}});
+window.addEventListener("pagehide",function(){stop();});
+show(0);
+})();
+</script>
+</body>
+</html>
