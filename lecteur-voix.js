@@ -47,7 +47,7 @@
   var garde = null, auto = true, relectures = 0, cacheVis = null;
   try { var v0 = parseInt(localStorage.getItem("cf_lect_vit"), 10); if (v0 >= 0 && v0 < VITESSES.length) { vitesse = v0; } } catch (e) {}
 
-  var EXCLU = "script,style,noscript,nav,header,footer,button,select,textarea,input,svg,canvas,iframe,.cft,.cfl,[aria-hidden='true']";
+  var EXCLU = "script,style,noscript,nav,header,footer,button,select,textarea,input,svg,canvas,iframe,.cft,.cfl,annotation,annotation-xml,.katex-html,mjx-math";
   var BLOCS = "p,li,h1,h2,h3,h4,h5,h6,div,tr,td,th,blockquote,dt,dd,section,article,summary,figcaption";
 
   function zoneDeLecture() {
@@ -65,6 +65,7 @@
     if (a.hidden) { return true; }
     var cs = window.getComputedStyle(a);
     if (cs.display === "none" || cs.visibility === "hidden" || cs.visibility === "collapse" || cs.contentVisibility === "hidden") { return true; }
+    if (a.matches && a.matches(".katex-mathml,mjx-assistive-mml")) { return false; }   // formules : texte prévu pour être lu
     if (cs.maxHeight === "0px") { return true; }
     if ((cs.overflowY !== "visible" || cs.overflowX !== "visible") && a.getBoundingClientRect().height < 2) { return true; }
     return false;
@@ -102,6 +103,8 @@
       if (!t.trim()) { continue; }
       var p = n.parentElement;
       if (!p || p.closest(EXCLU) || !visible(p) || dansDetailsFerme(p)) { continue; }
+      var ah = p.closest("[aria-hidden='true']");
+      if (ah && ah.textContent.trim().length <= 3) { continue; }
       var b = p.closest(BLOCS);
       if (out.length && b !== dernier) { out.push("\n"); }
       dernier = b;
@@ -157,9 +160,12 @@
       // Fin atteinte : si la leçon s'est allongée entre-temps (contenu chargé au défilement), on continue
       if (auto && relectures < 6) {
         relectures++;
-        var plus = decouper(texteDeLaLecon());
-        if (plus.length > morceaux.length && plus[0] === morceaux[0] && plus[morceaux.length - 1] === morceaux[morceaux.length - 1]) {
-          morceaux = plus; majUI(); suivant(j); return;
+        var plus = decouper(texteDeLaLecon()), deja = {}, communs = 0;
+        morceaux.forEach(function (m) { deja[m] = true; });
+        plus.forEach(function (m) { if (deja[m]) { communs++; } });
+        var nouveaux = plus.filter(function (m) { return !deja[m]; });
+        if (nouveaux.length && communs >= morceaux.length / 2) {      // même leçon, plus de contenu ouvert
+          morceaux = morceaux.concat(nouveaux); majUI(); suivant(j); return;
         }
       }
       arreter();
