@@ -21,7 +21,7 @@ svg{display:block;width:100%;max-width:330px;margin:6px auto;overflow:visible}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25}
 .fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
 .ok{color:var(--ok);font-weight:700}
-.vec{position:relative;display:inline-block;padding-top:.5em}.vec::after{content:"→";position:absolute;left:0;right:0;top:-.1em;text-align:center;font-size:.75em;line-height:1}
+.vec{position:relative;display:inline-block;white-space:nowrap;padding-top:.45em;line-height:1.1}.vec::before{content:"";position:absolute;left:.06em;right:.08em;top:.2em;border-top:1.4px solid currentColor}.vec::after{content:"";position:absolute;right:.1em;top:.2em;width:.3em;height:.3em;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-50%) rotate(45deg)}
 .w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1.5px solid var(--ink);padding:5px 3px;text-align:center}th{color:var(--ink)}
 ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 .go{display:block;margin:14px auto 0;min-height:52px;padding:10px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
@@ -57,42 +57,42 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
  <h2 class="r">Vecteur directeur</h2>
  <div class="box" data-j="0">A(0 ; 1) et B(1 ; 3) : <span class="vec">AB</span>(1 − 0 ; 3 − 1) = <b>(1 ; 2)</b></div>
  <div class="box" data-j="0"><svg viewBox="0 0 300 190" role="img" aria-label="Droites (AB) et (CD) perpendiculaires"><line x1="26" y1="10" x2="26" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="70" y1="10" x2="70" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="114" y1="10" x2="114" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="158" y1="10" x2="158" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="202" y1="10" x2="202" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="246" y1="10" x2="246" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="290" y1="10" x2="290" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="170" x2="290" y2="170" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="147.1" x2="290" y2="147.1" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="124.3" x2="290" y2="124.3" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="101.4" x2="290" y2="101.4" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="78.6" x2="290" y2="78.6" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="55.7" x2="290" y2="55.7" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="32.9" x2="290" y2="32.9" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="10" x2="290" y2="10" stroke="var(--line)" stroke-width=".7"/><line x1="26" y1="124.3" x2="290" y2="124.3" stroke="var(--muted)" stroke-width="1.3"/><line x1="158" y1="10" x2="158" y2="170" stroke="var(--muted)" stroke-width="1.3"/><g fill="var(--muted)" font-size="9"><text x="26" y="135.3" text-anchor="middle">−3</text><text x="70" y="135.3" text-anchor="middle">−2</text><text x="114" y="135.3" text-anchor="middle">−1</text><text x="202" y="135.3" text-anchor="middle">1</text><text x="246" y="135.3" text-anchor="middle">2</text><text x="290" y="135.3" text-anchor="middle">3</text><text x="154" y="173" text-anchor="end">−2</text><text x="154" y="150.1" text-anchor="end">−1</text><text x="154" y="104.4" text-anchor="end">1</text><text x="154" y="81.6" text-anchor="end">2</text><text x="154" y="58.7" text-anchor="end">3</text><text x="154" y="35.9" text-anchor="end">4</text><text x="154" y="13" text-anchor="end">5</text><text x="154" y="135.3" text-anchor="end">0</text></g><path class="tr" data-j="0" pathLength="240" d="M92 170 L246 10" stroke="var(--ink)" style="stroke-width:3"/><circle data-j="0" cx="158" cy="101.4" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><circle data-j="0" cx="202" cy="55.7" r="4" fill="var(--ok)" stroke="var(--ok)" stroke-width="2"/><text data-j="0" x="151" y="115.4" text-anchor="end" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">A</text><text data-j="0" x="209" y="53.7" text-anchor="start" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">B</text><text data-j="0" x="221" y="23.7" text-anchor="end" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">(AB)</text><path class="tr" data-j="2" pathLength="240" d="M26 67.1 L290 135.7" stroke="var(--ok)" style="stroke-width:3"/><text data-j="2" x="30" y="61.1" text-anchor="start" font-size="10" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">(CD)</text></svg></div>
- <div class="box" data-j="1">u(−1 ; −2) = −<span class="vec">AB</span> : colinéaires. <b class="ok">u est un vecteur directeur de (AB)</b>.</div>
- <div class="box" data-j="2">(CD) : y = −½x + 1. Le vecteur v(1 ; −½) dirige (CD).</div>
+ <div class="box" data-j="1"><span class="vec">u</span>(−1 ; −2) = −<span class="vec">AB</span> : colinéaires. <b class="ok"><span class="vec">u</span> est un vecteur directeur de (AB)</b>.</div>
+ <div class="box" data-j="2">(CD) : y = −½x + 1. Le vecteur <span class="vec">v</span>(1 ; −½) dirige (CD).</div>
  <div class="box" data-j="3">Repère orthonormé : 1×1 + 2×(−½) = <b>0</b> ⟹ <b class="ok">(AB) ⊥ (CD)</b></div>
 </section>
 
 <section class="slide">
  <h2 class="r">Équation cartésienne</h2>
- <div class="box" data-j="0">(Δ) passe par A(x₀ ; y₀), dirigée par u(a ; b). M(x ; y) ∈ (Δ) ⟺ <span class="vec">AM</span> et u colinéaires ⟺ <b>det(<span class="vec">AM</span>, u) = 0</b></div>
+ <div class="box" data-j="0">(Δ) passe par A(x₀ ; y₀), dirigée par <span class="vec">u</span>(a ; b). M(x ; y) ∈ (Δ) ⟺ <span class="vec">AM</span> et <span class="vec">u</span> colinéaires ⟺ <b>det(<span class="vec">AM</span>, <span class="vec">u</span>) = 0</b></div>
  <div class="box" data-j="1"><b>b(x − x₀) − a(y − y₀) = 0</b> : une équation <b>ax + by + c = 0</b></div>
  <div class="box" data-j="2">ax + by + c = 0 : vecteur directeur <b>(−b ; a)</b> &nbsp; vecteur normal <b>(a ; b)</b></div>
  <div class="box" data-j="3">A(−1 ; 2), B(2 ; 4) : <span class="vec">AB</span>(3 ; 2)<br>2(x + 1) − 3(y − 2) = 0 ⟹ <b class="ok">2x − 3y + 8 = 0</b></div>
- <div class="box" data-j="4">C(2 ; −5), u(1 ; 1) :<br>(x − 2) − (y + 5) = 0 ⟹ <b class="ok">x − y − 7 = 0</b></div>
- <div class="box" data-j="5">A(2 ; 3), normal n(1 ; 5) : x + 5y + c = 0, 2 + 15 + c = 0<br>⟹ <b class="ok">x + 5y − 17 = 0</b></div>
+ <div class="box" data-j="4">C(2 ; −5), <span class="vec">u</span>(1 ; 1) :<br>(x − 2) − (y + 5) = 0 ⟹ <b class="ok">x − y − 7 = 0</b></div>
+ <div class="box" data-j="5">A(2 ; 3), normal <span class="vec">n</span>(1 ; 5) : x + 5y + c = 0, 2 + 15 + c = 0<br>⟹ <b class="ok">x + 5y − 17 = 0</b></div>
 </section>
 
 <section class="slide">
  <h2 class="r">Représentation paramétrique</h2>
- <div class="box" data-j="0">M ∈ (Δ) ⟹ <span class="vec">AM</span> colinéaire à u ⟹ il existe <b>k ∈ ℝ</b> tel que <span class="vec">AM</span> = k·u</div>
+ <div class="box" data-j="0">M ∈ (Δ) ⟹ <span class="vec">AM</span> colinéaire à <span class="vec">u</span> ⟹ il existe <b>k ∈ ℝ</b> tel que <span class="vec">AM</span> = k·<span class="vec">u</span></div>
  <div class="box" data-j="1"><b class="ok">x = x₀ + ak &nbsp; y = y₀ + bk</b> (k ∈ ℝ)</div>
- <div class="box" data-j="2">C(2 ; −5), u(1 ; 1) :<br><b class="ok">x = 2 + k &nbsp; y = −5 + k</b></div>
- <div class="box" data-j="3">A(−1 ; 2), B(2 ; 4) : u = <span class="vec">AB</span>(3 ; 2)<br><b class="ok">x = −1 + 3k &nbsp; y = 2 + 2k</b></div>
+ <div class="box" data-j="2">C(2 ; −5), <span class="vec">u</span>(1 ; 1) :<br><b class="ok">x = 2 + k &nbsp; y = −5 + k</b></div>
+ <div class="box" data-j="3">A(−1 ; 2), B(2 ; 4) : <span class="vec">u</span> = <span class="vec">AB</span>(3 ; 2)<br><b class="ok">x = −1 + 3k &nbsp; y = 2 + 2k</b></div>
 </section>
 
 <section class="slide">
  <h2 class="r">Passer d’une forme à l’autre</h2>
  <div class="box" data-j="0"><b>Paramétrique → cartésienne</b> : on élimine le paramètre.<br>x = 2 − t &nbsp; y = −3 + 2t</div>
  <div class="box" data-j="1">2x = 4 − 2t ; on additionne avec y = −3 + 2t :<br>2x + y = 1 ⟹ <b class="ok">2x + y − 1 = 0</b></div>
- <div class="box" data-j="2"><b>Cartésienne → paramétrique</b> : −3x + 5y + 8 = 0.<br>K(1 ; −1) ∈ (D) ; u(−5 ; −3) = (−b ; a) la dirige.</div>
+ <div class="box" data-j="2"><b>Cartésienne → paramétrique</b> : −3x + 5y + 8 = 0.<br>K(1 ; −1) ∈ (D) ; <span class="vec">u</span>(−5 ; −3) = (−b ; a) la dirige.</div>
  <div class="box" data-j="3"><b class="ok">x = 1 − 5k &nbsp; y = −1 − 3k</b></div>
 </section>
 
 <section class="slide">
  <h2 class="r">Position relative</h2>
- <div class="box" data-j="0">(D) : −3x + 5y + 8 = 0, u(−5 ; −3) &nbsp;·&nbsp; (D′) : passe par J(4 ; −3), v(3 ; 2)</div>
- <div class="box" data-j="1">det(u, v) = (−5)(2) − (3)(−3) = −10 + 9 = <b>−1</b></div>
- <div class="box" data-j="2">−1 ≠ 0 : u et v non colinéaires ⟹ <b class="ok">(D) et (D′) sont sécantes</b>.</div>
+ <div class="box" data-j="0">(D) : −3x + 5y + 8 = 0, <span class="vec">u</span>(−5 ; −3) &nbsp;·&nbsp; (D′) : passe par J(4 ; −3), <span class="vec">v</span>(3 ; 2)</div>
+ <div class="box" data-j="1">det(<span class="vec">u</span>, <span class="vec">v</span>) = (−5)(2) − (3)(−3) = −10 + 9 = <b>−1</b></div>
+ <div class="box" data-j="2">−1 ≠ 0 : <span class="vec">u</span> et <span class="vec">v</span> non colinéaires ⟹ <b class="ok">(D) et (D′) sont sécantes</b>.</div>
  <div class="box" data-j="3">(D′) : x = 3t + 4, y = 2t − 3. On remplace dans l’équation de (D).</div>
  <div class="box" data-j="4">−3(3t + 4) + 5(2t − 3) + 8 = 0 ⟹ t − 19 = 0 ⟹ <b>t = 19</b></div>
  <div class="box" data-j="5">x = 61, y = 35 : <b class="ok">I(61 ; 35)</b></div>
@@ -110,7 +110,7 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
  <h2 class="r">À retenir</h2>
  <div class="box" data-j="0"><b>Vecteur directeur</b> : donne la direction. <b>Vecteur normal</b> : orthogonal à la droite.</div>
  <div class="box" data-j="1">Équation cartésienne <b>ax + by + c = 0</b> · paramétrique <b>x = x₀ + ak, y = y₀ + bk</b>.</div>
- <div class="box" data-j="2">Parallèles ⟺ <b>det(u₁, u₂) = 0</b>. Distance : formule avec |ax<sub>A</sub> + by<sub>A</sub> + c|.</div>
+ <div class="box" data-j="2">Parallèles ⟺ <b>det(<span class="vec">u₁</span>, <span class="vec">u₂</span>) = 0</b>. Distance : formule avec |ax<sub>A</sub> + by<sub>A</sub> + c|.</div>
  <div class="box" data-j="3">Bravo, tu as terminé la séquence ! 🎉</div>
 </section>
 
