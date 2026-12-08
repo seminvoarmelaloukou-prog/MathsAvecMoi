@@ -1,1 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Symétries et translation – Campus Flex</title>
+<style>
+:root{--ink:#8b2338;--paper:#f8f2f3;--card:#fff;--text:#2b1b1f;--muted:#7a6a6e;--line:#e3cdd2;--ok:#1e7a4c}
+@media(prefers-color-scheme:dark){:root{--ink:#f0a3b3;--paper:#1c1416;--card:#271c1f;--text:#f3e9eb;--muted:#b9a5aa;--line:#4a3a3e;--ok:#6fd3a0}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{display:flex;flex-direction:column;height:100dvh;font-family:Roboto,system-ui,sans-serif;color:var(--text);background:var(--paper);background-image:linear-gradient(rgba(139,35,56,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(139,35,56,.07) 1px,transparent 1px);background-size:22px 22px}
+.top{padding:10px 14px 0;font-size:.8rem;color:var(--muted);font-weight:700}
+.stage{flex:1;overflow:auto;padding:6px 14px 10px}
+.slide{display:none;max-width:560px;margin:0 auto}
+.slide.on{display:block}
+h2{margin:6px 0 10px;font-family:Caveat,"Segoe Print","Bradley Hand",cursive;font-size:2rem;line-height:1.1;color:var(--ink)}
+svg{display:block;width:100%;max-width:330px;margin:6px auto;overflow:visible}
+.box{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:12px 14px;margin:10px 0;line-height:1.6;font-size:1.05rem}
+.big{font-size:1.25rem;text-align:center}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25}
+.fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
+.ok{color:var(--ok);font-weight:700}
+.vec{position:relative;display:inline-block;white-space:nowrap;padding-top:.45em;line-height:1.1}.vec::before{content:"";position:absolute;left:.06em;right:.08em;top:.2em;border-top:1.4px solid currentColor}.vec::after{content:"";position:absolute;right:.1em;top:.2em;width:.3em;height:.3em;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1.5px solid var(--ink);padding:5px 3px;text-align:center}th{color:var(--ink)}
+ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
+.go{display:block;margin:14px auto 0;min-height:52px;padding:10px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
+.r{opacity:0}
+.slide.on .r{animation:ap .6s both;animation-delay:var(--d,0s)}
+@keyframes ap{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.tr{fill:none;stroke-width:3;stroke-linecap:round}
+[data-j]{opacity:0}
+[data-j].v{animation:ap .6s both}
+.tr[data-j]{opacity:1;stroke-dasharray:240;stroke-dashoffset:240}
+.tr[data-j].v{animation:dr 1.1s ease forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.cap{margin:0 14px;min-height:3.6em;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px;background:var(--card);font-size:.95rem;display:flex;align-items:center}
+.bar{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar button{min-height:46px;min-width:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.bar #pl{background:var(--ink);color:var(--paper);min-width:96px}
+.dots{display:flex;gap:5px;justify-content:center;padding-top:4px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--ink)}
+@media(prefers-reduced-motion:reduce){.r,[data-j]{animation:none!important;opacity:1}.tr[data-j]{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<div class="top">Campus Flex · Mathématiques 2nde D · SA 3 — Séquence 4</div>
+<div class="stage">
 
+<section class="slide on">
+ <h2 class="r">Symétries et translation</h2>
+ <div class="box r" style="--d:.5s"><b>Translation</b>, <b>symétrie centrale</b>, <b>symétrie orthogonale</b> et leurs compositions.</div>
+ <button class="go r" style="--d:1s" onclick="lancer(true)">▶ Lancer la leçon</button>
+</section>
+
+<section class="slide">
+ <h2 class="r">Translation</h2>
+ <div class="box" data-j="0">ABCD parallélogramme de centre O. T₂ : M ↦ N tel que <b><span class="vec">MN</span> = <span class="vec">AD</span></b>.</div>
+ <div class="box" data-j="1"><svg viewBox="0 0 300 200" role="img" aria-label="Translation de vecteur AD sur le parallélogramme ABCD"><polygon data-j="1" points="50,160 150,160 190,110 90,110" fill="var(--ink)" fill-opacity=".12" stroke="var(--ink)" stroke-width="2"/><polygon data-j="2" points="90,110 190,110 230,60 130,60" fill="var(--ok)" fill-opacity=".12" stroke="var(--ok)" stroke-width="2"/><line class="tr" data-j="1" pathLength="240" x1="50.0" y1="160.0" x2="84.4" y2="117.0" stroke="var(--ok)"/><polygon data-j="1" points="90.0,110.0 87.5,119.5 81.3,114.5" fill="var(--ok)"/><line class="tr" data-j="1" pathLength="240" x1="150.0" y1="160.0" x2="184.4" y2="117.0" stroke="var(--ok)"/><polygon data-j="1" points="190.0,110.0 187.5,119.5 181.3,114.5" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="190.0" y1="110.0" x2="224.4" y2="67.0" stroke="var(--ok)"/><polygon data-j="2" points="230.0,60.0 227.5,69.5 221.3,64.5" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="90.0" y1="110.0" x2="124.4" y2="67.0" stroke="var(--ok)"/><polygon data-j="2" points="130.0,60.0 127.5,69.5 121.3,64.5" fill="var(--ok)"/><line class="tr" data-j="2" pathLength="240" x1="120.0" y1="135.0" x2="154.4" y2="92.0" stroke="var(--ok)"/><polygon data-j="2" points="160.0,85.0 157.5,94.5 151.3,89.5" fill="var(--ok)"/><circle data-j="1" cx="50" cy="160" r="3" fill="var(--text)"/><text data-j="1" x="44" y="174" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">A</text><circle data-j="1" cx="150" cy="160" r="3" fill="var(--text)"/><text data-j="1" x="158" y="174" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">B</text><circle data-j="1" cx="190" cy="110" r="3" fill="var(--text)"/><text data-j="1" x="176" y="114" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">C</text><circle data-j="1" cx="90" cy="110" r="3" fill="var(--text)"/><text data-j="1" x="82" y="114" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">D</text><circle data-j="1" cx="120" cy="135" r="3" fill="var(--text)"/><text data-j="1" x="116" y="151" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">O</text><circle data-j="2" cx="230" cy="60" r="3" fill="var(--text)"/><text data-j="2" x="238" y="60" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">C′</text><circle data-j="2" cx="130" cy="60" r="3" fill="var(--text)"/><text data-j="2" x="124" y="56" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">D′</text><circle data-j="2" cx="160" cy="85" r="3" fill="var(--text)"/><text data-j="2" x="168" y="85" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">O′</text></svg></div>
+ <div class="box" data-j="1">T₂(A) = D, car <span class="vec">AD</span> = <span class="vec">AD</span> &nbsp; T₂(B) = C, car <span class="vec">BC</span> = <span class="vec">AD</span></div>
+ <div class="box" data-j="2">T₂(C) = C′ : <span class="vec">CC′</span> = <span class="vec">AD</span> &nbsp; T₂(D) = D′ &nbsp; T₂(O) = O′</div>
+ <div class="box" data-j="3"><b class="ok">T₂ est la translation de vecteur <span class="vec">AD</span></b> : <span class="vec">MM′</span> = <span class="vec">u</span>. On la note t<sub><span class="vec">u</span></sub>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Composée de translations</h2>
+ <div class="box" data-j="0">t<sub><span class="vec">u</span></sub>(M) = M₁ et t<sub><span class="vec">v</span></sub>(M₁) = M′ : <span class="vec">MM₁</span> = <span class="vec">u</span> et <span class="vec">M₁M′</span> = <span class="vec">v</span></div>
+ <div class="box" data-j="1">Chasles : <span class="vec">MM′</span> = <span class="vec">MM₁</span> + <span class="vec">M₁M′</span> = <b><span class="vec">u</span> + <span class="vec">v</span></b></div>
+ <div class="box" data-j="2"><b class="ok">t<sub><span class="vec">u</span></sub> ∘ t<sub><span class="vec">v</span></sub> = t<sub><span class="vec">u</span>+<span class="vec">v</span></sub></b></div>
+ <div class="box" data-j="3">A(−1 ; −1), B(1 ; −2), C(0 ; 1) : <span class="vec">AC</span>(0 + 1 ; 1 + 1) = <b>(1 ; 2)</b></div>
+ <div class="box" data-j="4">D = image de B par t<sub><span class="vec">AC</span></sub> :<br>x<sub>D</sub> − 1 = 0 + 1 et y<sub>D</sub> + 2 = 1 + 1<br><b class="ok">D(2 ; 0)</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Symétrie centrale</h2>
+ <div class="box" data-j="0"><b>S<sub>Ω</sub></b> : M ↦ M′ tel que Ω soit le <b>milieu</b> de [MM′], soit <span class="vec">ΩM′</span> = −<span class="vec">ΩM</span></div>
+ <div class="box" data-j="1">ABCD de centre O : S<sub>O</sub> envoie <b>A→C, B→D, C→A, D→B</b> ; O est invariant.</div>
+ <div class="box" data-j="2">S<sub>I</sub>(M) = M′ et S<sub>J</sub>(M′) = M″, avec I ≠ J.</div>
+ <div class="box" data-j="2"><svg viewBox="0 0 300 200" role="img" aria-label="Composée de deux symétries centrales : MM″ = 2IJ"><line data-j="2" x1="40" y1="150" x2="160" y2="50" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4"/><line data-j="3" x1="160" y1="50" x2="220" y2="130" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4"/><line class="tr" data-j="4" pathLength="240" x1="40.0" y1="136.0" x2="211.1" y2="117.0" stroke="var(--ok)"/><polygon data-j="4" points="220.0,116.0 211.5,121.0 210.6,113.0" fill="var(--ok)"/><circle data-j="1" cx="40" cy="150" r="3" fill="var(--text)"/><text data-j="1" x="34" y="164" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">M</text><circle data-j="1" cx="100" cy="100" r="3" fill="var(--text)"/><text data-j="1" x="106" y="92" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">I</text><circle data-j="2" cx="160" cy="50" r="3" fill="var(--text)"/><text data-j="2" x="168" y="46" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">M′</text><circle data-j="3" cx="190" cy="90" r="3" fill="var(--text)"/><text data-j="3" x="196" y="82" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">J</text><circle data-j="3" cx="220" cy="130" r="3" fill="var(--text)"/><text data-j="3" x="228" y="144" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">M″</text></svg></div>
+ <div class="box" data-j="3">I milieu de [MM′], J milieu de [M′M″] : <span class="vec">IJ</span> = ½<span class="vec">MM″</span> ⟹ <b><span class="vec">MM″</span> = 2<span class="vec">IJ</span></b></div>
+ <div class="box" data-j="4"><b class="ok">S<sub>J</sub> ∘ S<sub>I</sub> est la translation de vecteur 2<span class="vec">IJ</span></b>.</div>
+ <div class="box" data-j="5">S<sub>I</sub>(A) = A′, S<sub>I</sub>(B) = B′ : [AA′] et [BB′] ont le même milieu I ⟹ ABA′B′ parallélogramme ⟹ <b class="ok">(AB) ∥ (A′B′)</b></div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Symétrie orthogonale</h2>
+ <div class="box" data-j="0"><b>S<sub>(D)</sub></b> : si M ∈ (D), M′ = M ; sinon (D) est la <b>médiatrice</b> de [MM′].</div>
+ <div class="box" data-j="1">Carré ABCD de centre O, (Δ) médiatrice de [AB] et [CD] : <b>A↔B, C↔D, O invariant</b>.</div>
+ <div class="box" data-j="2">(D) ∥ (D′), H ∈ (D), H′ son projeté sur (D′). S<sub>(D)</sub>(A) = A′, S<sub>(D′)</sub>(A′) = A″.</div>
+ <div class="box" data-j="2"><svg viewBox="0 0 300 190" role="img" aria-label="Composée de deux symétries orthogonales d’axes parallèles"><line data-j="1" x1="90" y1="10" x2="90" y2="175" stroke="var(--muted)" stroke-width="2"/><line data-j="1" x1="170" y1="10" x2="170" y2="175" stroke="var(--muted)" stroke-width="2"/><text data-j="1" x="96" y="24" font-size="12" font-weight="700" fill="var(--text)">(D)</text><text data-j="1" x="176" y="24" font-size="12" font-weight="700" fill="var(--text)">(D′)</text><circle data-j="1" cx="90" cy="40" r="3" fill="var(--text)"/><text data-j="1" x="84" y="44" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">H</text><circle data-j="1" cx="170" cy="40" r="3" fill="var(--text)"/><text data-j="1" x="178" y="44" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">H′</text><line class="tr" data-j="2" pathLength="240" x1="90.0" y1="40.0" x2="161.0" y2="40.0" stroke="var(--ok)"/><polygon data-j="2" points="170.0,40.0 161.0,44.0 161.0,36.0" fill="var(--ok)"/><circle data-j="2" cx="40" cy="130" r="3" fill="var(--text)"/><text data-j="2" x="40" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">A</text><circle data-j="3" cx="140" cy="130" r="3" fill="var(--text)"/><text data-j="3" x="140" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">A′</text><circle data-j="3" cx="200" cy="130" r="3" fill="var(--text)"/><text data-j="3" x="200" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">A″</text><line class="tr" data-j="4" pathLength="240" x1="40.0" y1="116.0" x2="191.0" y2="116.0" stroke="var(--ok)"/><polygon data-j="4" points="200.0,116.0 191.0,120.0 191.0,112.0" fill="var(--ok)"/></svg></div>
+ <div class="box" data-j="3"><span class="vec">AA″</span> = 2<span class="vec">IA′</span> + 2<span class="vec">A′I′</span> = 2<span class="vec">II′</span> = <b>2<span class="vec">HH′</span></b></div>
+ <div class="box" data-j="4">Axes parallèles : <b class="ok">translation de vecteur 2<span class="vec">HH′</span></b>.<br>Axes perpendiculaires : <b class="ok">symétrie centrale</b> de centre leur point commun.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">Application : deux cercles</h2>
+ <div class="box" data-j="0">(C) de centre O et (C′) de centre O′ passent par A et se recoupent en B. Montrer que A et B sont symétriques par rapport à (OO′).</div>
+ <div class="box" data-j="0"><svg viewBox="0 0 300 200" role="img" aria-label="Deux cercles de centres O et O′ sécants en A et B"><circle data-j="1" cx="90" cy="100" r="81.4" fill="none" stroke="var(--ink)" stroke-width="2"/><circle data-j="1" cx="190" cy="100" r="68.0" fill="none" stroke="var(--ok)" stroke-width="2"/><line data-j="2" x1="20" y1="100" x2="280" y2="100" stroke="var(--muted)" stroke-width="1.3" stroke-dasharray="5 4"/><line data-j="3" x1="150" y1="45" x2="150" y2="155" stroke="var(--muted)" stroke-width="1.5"/><circle data-j="1" cx="90" cy="100" r="3" fill="var(--text)"/><text data-j="1" x="84" y="116" text-anchor="end" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">O</text><circle data-j="1" cx="190" cy="100" r="3" fill="var(--text)"/><text data-j="1" x="198" y="116" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">O′</text><circle data-j="1" cx="150" cy="45" r="3" fill="var(--text)"/><text data-j="1" x="158" y="43" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">A</text><circle data-j="3" cx="150" cy="155" r="3" fill="var(--text)"/><text data-j="3" x="158" y="169" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">B</text><circle data-j="3" cx="150" cy="100" r="3" fill="var(--text)"/><text data-j="3" x="156" y="94" text-anchor="start" font-size="12" font-weight="700" fill="var(--text)" stroke="var(--card)" stroke-width="3" paint-order="stroke">I</text></svg></div>
+ <div class="box" data-j="1">OA = OB et O′A = O′B : <b>OAB</b> et <b>O′AB</b> sont isocèles en O et en O′.</div>
+ <div class="box" data-j="2">I milieu de [AB] : (OI) et (O′I) sont des <b>médiatrices</b> de [AB], donc confondues avec (OO′).</div>
+ <div class="box" data-j="3">(OO′) est la médiatrice de [AB] : <b class="ok">A et B sont symétriques par rapport à (OO′)</b>.</div>
+</section>
+
+<section class="slide">
+ <h2 class="r">À retenir</h2>
+ <div class="box" data-j="0">Translation : <span class="vec">MM′</span> = <span class="vec">u</span>. <b>t<sub><span class="vec">u</span></sub> ∘ t<sub><span class="vec">v</span></sub> = t<sub><span class="vec">u</span>+<span class="vec">v</span></sub></b>.</div>
+ <div class="box" data-j="1">Deux symétries centrales : translation de vecteur <b>2<span class="vec">IJ</span></b>.</div>
+ <div class="box" data-j="2">Deux symétries orthogonales : axes <b>parallèles</b> → translation ; axes <b>perpendiculaires</b> → symétrie centrale.</div>
+ <div class="box" data-j="3">Bravo, tu as terminé la séquence ! 🎉</div>
+</section>
+
+</div>
+<div class="cap" id="cap" aria-live="polite"></div>
+<div class="dots" id="dots"></div>
+<div class="bar">
+ <button id="pv" aria-label="Diapositive précédente">⏮</button>
+ <button id="pl" aria-label="Lecture ou pause">▶ Lire</button>
+ <button id="nx" aria-label="Diapositive suivante">⏭</button>
+ <button id="vt" aria-label="Vitesse de la voix">Normal</button>
+</div>
+<script>
+(function(){
+"use strict";
+var slides=[].slice.call(document.querySelectorAll(".slide"));
+var N=[
+["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas étudier la translation, la symétrie centrale, la symétrie orthogonale et leurs compositions."],
+["Soit ABCD un parallélogramme de centre O. La transformation T 2 associe à tout point M le point N tel que M N égale A D.","On trouve T 2 de A égale D, car A D égale A D. Et T 2 de B égale C, car dans un parallélogramme B C égale A D.","T 2 de C est le point C prime tel que C C prime égale A D. T 2 de D est D prime, et T 2 de O est O prime.","T 2 est la translation de vecteur A D. En général, la translation de vecteur u associe à tout point M le point M prime tel que M M prime égale u."],
+["Composons deux translations. Si t u de M égale M 1 et t v de M 1 égale M prime, alors M M 1 égale u, et M 1 M prime égale v.","Par la relation de Chasles, M M prime égale M M 1 plus M 1 M prime, soit u plus v.","Donc la composée de deux translations de vecteurs u et v est la translation de vecteur u plus v.","Application dans un repère : A moins 1, moins 1 ; B 1, moins 2 ; C 0, 1. Le vecteur A C a pour coordonnées 1, 2.","D est l’image de B par la translation de vecteur A C : x D moins 1 égale 0 plus 1, et y D plus 2 égale 1 plus 1. Donc D a pour coordonnées 2, 0."],
+["La symétrie centrale de centre oméga associe à tout point M le point M prime tel que oméga soit le milieu de M M prime. Autrement dit, oméga M prime égale moins oméga M.","Dans un parallélogramme ABCD de centre O, la symétrie de centre O envoie A sur C, B sur D, C sur A, D sur B, et laisse O fixe.","Composons deux symétries centrales de centres distincts I et J : M prime est le symétrique de M par rapport à I, puis M seconde le symétrique de M prime par rapport à J.","Dans le triangle M M prime M seconde, I et J sont les milieux de deux côtés : I J égale un demi de M M seconde. Donc M M seconde égale 2 fois I J.","La composée de deux symétries centrales de centres distincts est donc une translation de vecteur 2 I J.","Application : si A prime et B prime sont les symétriques de A et B par rapport à I, les segments A A prime et B B prime se coupent en leur milieu. Le quadrilatère A B A prime B prime est un parallélogramme, donc A B et A prime B prime sont parallèles."],
+["La symétrie orthogonale d’axe D associe à tout point M le point M prime tel que : si M est sur D, M prime égale M ; sinon D est la médiatrice du segment M M prime.","Dans un carré ABCD de centre O, la droite delta, perpendiculaire à A B en O, est la médiatrice de A B et de C D. L’image de A est B, celle de C est D, et O est invariant.","Composons deux symétries orthogonales d’axes parallèles D et D prime. A a pour image A prime, puis A seconde. H est un point de D, et H prime son projeté orthogonal sur D prime.","Si I et I prime sont les milieux de A A prime et de A prime A seconde, A A seconde égale 2 I A prime plus 2 A prime I prime, soit 2 I I prime, c’est-à-dire 2 H H prime.","Pour deux axes parallèles, la composée est la translation de vecteur 2 H H prime. Pour deux axes perpendiculaires, c’est la symétrie centrale dont le centre est le point d’intersection des axes."],
+["Deux cercles de centres O et O prime passent par A et se recoupent en B. Montrons que A et B sont symétriques par rapport à la droite O O prime.","A et B sont sur les deux cercles : O A égale O B et O prime A égale O prime B. Les triangles O A B et O prime A B sont isocèles en O et en O prime.","Si I est le milieu de A B, les droites O I et O prime I sont des médiatrices de A B. Elles sont donc confondues avec la droite O O prime.","La droite O O prime est la médiatrice du segment A B : A et B sont symétriques par rapport à O O prime."],
+["À retenir. Une translation est définie par M M prime égale u, et la composée de deux translations est la translation de vecteur u plus v.","La composée de deux symétries centrales de centres I et J est la translation de vecteur 2 I J.","La composée de deux symétries orthogonales est une translation si les axes sont parallèles, et une symétrie centrale s’ils sont perpendiculaires.","Bravo, tu as terminé la séquence !"]
+];
+var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
+var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
+var cap=document.getElementById("cap"),pl=document.getElementById("pl"),vt=document.getElementById("vt"),dots=document.getElementById("dots");
+slides.forEach(function(){dots.appendChild(document.createElement("i"));});
+function parle(t){return t.replace(/\b[A-Z]{2,4}\b/g,function(m){return m.split("").join(" ");});}
+function voix(){var l=synth&&synth.getVoices?synth.getVoices():[],p=null;for(var x=0;x<l.length;x++){var c=(l[x].lang||"").replace("_","-").toLowerCase();if(c==="fr-fr")return l[x];if(!p&&c.indexOf("fr")===0)p=l[x];}return p;}
+function maj(){pl.textContent=lect?"⏸ Pause":"▶ Lire";vt.textContent=VIT[vit].n;[].forEach.call(dots.children,function(d,x){d.classList.toggle("on",x===k);});}
+function reveler(){var dernier=null;[].forEach.call(slides[k].querySelectorAll("[data-j]"),function(e){if(+e.getAttribute("data-j")<=j&&!e.classList.contains("v")){e.classList.add("v");if(e.tagName!=="path"&&e.tagName!=="circle"&&e.tagName!=="text"&&e.tagName!=="g"){dernier=e;}}});if(dernier&&dernier.scrollIntoView&&j>0){dernier.scrollIntoView({block:"nearest",behavior:"smooth"});}}
+function show(n){k=Math.max(0,Math.min(slides.length-1,n));j=0;slides.forEach(function(s,x){s.classList.toggle("on",x===k);[].forEach.call(s.querySelectorAll("[data-j].v"),function(e){e.classList.remove("v");});});cap.textContent=N[k][0];reveler();document.querySelector(".stage").scrollTop=0;maj();}
+function stop(){jeton++;try{if(synth)synth.cancel();}catch(e){}}
+function lancer(depuisDebut){if(depuisDebut){show(0);}stop();lect=true;maj();var t=jeton;setTimeout(function(){dire(t);},80);}
+function pause(){lect=false;stop();maj();}
+function dire(t){
+ if(t!==jeton||!lect){return;}
+ if(j>=N[k].length){
+  if(k<slides.length-1){setTimeout(function(){if(t===jeton&&lect){show(k+1);lancer(false);}},1200);}
+  else{lect=false;maj();}
+  return;
+ }
+ var txt=N[k][j];cap.textContent=txt;reveler();
+ var fin=false,g;
+ function ok(){if(fin||t!==jeton){return;}fin=true;clearTimeout(g);j++;dire(t);}
+ if(!synth||!window.SpeechSynthesisUtterance){g=setTimeout(ok,1500+txt.length*70/VIT[vit].r);return;}
+ var u=new SpeechSynthesisUtterance(parle(txt));
+ u.lang="fr-FR";u.rate=VIT[vit].r;var v=voix();if(v){u.voice=v;}
+ u.onend=ok;
+ u.onerror=function(e){if(e&&(e.error==="canceled"||e.error==="interrupted")){return;}ok();};
+ synth.speak(u);
+ g=setTimeout(function(){try{synth.cancel();}catch(e){}ok();},6000+txt.length*150/VIT[vit].r);
+}
+window.lancer=lancer;
+pl.onclick=function(){if(lect){pause();}else{lancer(false);}};
+document.getElementById("pv").onclick=function(){show(k-1);if(lect){lancer(false);}};
+document.getElementById("nx").onclick=function(){show(k+1);if(lect){lancer(false);}};
+vt.onclick=function(){vit=(vit+1)%VIT.length;maj();if(lect){lancer(false);}};
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight"){document.getElementById("nx").click();}else if(e.key==="ArrowLeft"){document.getElementById("pv").click();}else if(e.key===" "){e.preventDefault();pl.click();}});
+window.addEventListener("pagehide",function(){stop();});
+show(0);
+})();
+</script>
+</body>
+</html>
