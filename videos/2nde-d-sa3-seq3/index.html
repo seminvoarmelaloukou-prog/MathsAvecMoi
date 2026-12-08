@@ -21,7 +21,7 @@ svg{display:block;width:100%;max-width:330px;margin:6px auto;overflow:visible}
 .fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 .2em;line-height:1.25}
 .fr>span:first-child{border-bottom:2px solid currentColor;padding:0 .25em}
 .ok{color:var(--ok);font-weight:700}
-.vec{position:relative;display:inline-block;padding-top:.5em}.vec::after{content:"→";position:absolute;left:0;right:0;top:-.1em;text-align:center;font-size:.75em;line-height:1}
+.vec{position:relative;display:inline-block;white-space:nowrap;padding-top:.45em;line-height:1.1}.vec::before{content:"";position:absolute;left:.06em;right:.08em;top:.2em;border-top:1.4px solid currentColor}.vec::after{content:"";position:absolute;right:.1em;top:.2em;width:.3em;height:.3em;border-top:1.4px solid currentColor;border-right:1.4px solid currentColor;transform:translateY(-50%) rotate(45deg)}
 .w{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem}th,td{border:1.5px solid var(--ink);padding:5px 3px;text-align:center}th{color:var(--ink)}
 ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 .go{display:block;margin:14px auto 0;min-height:52px;padding:10px 26px;border:2px solid var(--ink);border-radius:999px;background:var(--ink);color:var(--paper);font:inherit;font-weight:800;font-size:1.05rem;cursor:pointer}
@@ -79,7 +79,7 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
  <div class="box" data-j="0">Tout point M′ est l’image d’<b>un unique</b> point M : h est <b>bijective</b>, c’est une <b>transformation du plan</b>.</div>
  <div class="box" data-j="1"><span class="vec">ΩM′</span> = k <span class="vec">ΩM</span> ⟺ <span class="vec">ΩM</span> = <span class="fr"><span>1</span><span>k</span></span> <span class="vec">ΩM′</span> (car k ≠ 0)</div>
  <div class="box" data-j="2">Réciproque de h(Ω ; k) : <b class="ok">h(Ω ; 1/k)</b></div>
- <div class="box" data-j="3">Symétrie centrale : <b>elle-même</b> · translation de vecteur u : translation de <b>−u</b> · symétrie orthogonale : <b>elle-même</b></div>
+ <div class="box" data-j="3">Symétrie centrale : <b>elle-même</b> · translation de vecteur <span class="vec">u</span> : translation de <b>−<span class="vec">u</span></b> · symétrie orthogonale : <b>elle-même</b></div>
  <div class="box" data-j="4"><b>Projection orthogonale</b> S sur (Δ₂) : S(A) = S(B) = H pour A ≠ B de (Δ₁) ⟹ <b>pas une transformation</b>.</div>
 </section>
 
