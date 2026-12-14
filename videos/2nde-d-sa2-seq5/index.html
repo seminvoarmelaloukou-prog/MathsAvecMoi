@@ -107,6 +107,13 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 </section>
 
 <section class="slide">
+ <h2 class="r">Où l’utilise-t-on ?</h2>
+ <div class="box" data-j="0"><b class="ok">Économie · seuil de rentabilité</b><br>Recette 500x, coût 200x + 90 000 : 500x = 200x + 90 000 ⟹ <b>x = 300 articles</b>.</div>
+ <div class="box" data-j="1"><b class="ok">Physique · rencontre de deux mobiles</b><br>x₁ = 20t et x₂ = 60 − 10t : 20t = 60 − 10t ⟹ <b>t = 2 h</b> (à 40 km).</div>
+ <div class="box" data-j="2"><b class="ok">Géométrie · aire maximale</b><br>Rectangle de périmètre 40 m : aire x(20 − x) = <b>100 − (x − 10)²</b> ≤ 100 : maximale pour x = 10 (un carré).</div>
+</section>
+
+<section class="slide">
  <h2 class="r">À retenir</h2>
  <div class="box" data-j="0">Avec un dénominateur : <b>ensemble de validité</b> d’abord, vérification à la fin.</div>
  <div class="box" data-j="1">|x − a| = b : <b class="ok">aucune solution si b &lt; 0</b>, deux solutions sinon.</div>
@@ -128,14 +135,62 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 "use strict";
 var slides=[].slice.call(document.querySelectorAll(".slide"));
 var N=[
-["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas apprendre à résoudre des équations et des inéquations dans l’ensemble des réels."],
-["Une équation d’inconnue x est une égalité entre deux expressions.","Une solution est une valeur de x qui rend l’égalité vraie.","Prenons x au carré plus 11 x plus 8, égale 13 x plus 11. Pour x égal moins 1, les deux côtés valent moins 2. Pour x égal 3, les deux côtés valent 50.","Moins 1 et 3 sont donc solutions. Deux équations qui ont les mêmes solutions sont dites équivalentes."],
-["Certaines équations ont des dénominateurs. Il faut d’abord trouver l’ensemble de validité.","Les dénominateurs s’annulent pour x égal 2 et x égal moins 2. L’ensemble de validité est donc les réels, privés de moins 2 et de 2.","On multiplie tout par x plus 2, fois x moins 2, pour effacer les fractions. On obtient : x moins 1, égale 2 fois x moins 2, plus 4 fois x plus 2.","On développe : x moins 1, égale 6 x plus 4. Donc 5 x égale moins 5, et x égale moins 1.","Moins 1 appartient à l’ensemble de validité : c’est bien la solution."],
-["Pour une équation avec valeur absolue de x moins a, égale b, on regarde d’abord le signe de b.","Si b est négatif, il n’y a aucune solution. Par exemple, valeur absolue de 2 x plus 3, égale moins 1, n’a pas de solution.","Si b est positif, on écrit x moins a égale b, ou x moins a égale moins b. Pour valeur absolue de 3 x moins 2 égale 4 : x égal 2, ou x égal moins deux tiers.","Pour une inéquation, valeur absolue de x moins a inférieure ou égale à b, on écrit : moins b, inférieur ou égal à x moins a, inférieur ou égal à b.","Par exemple, valeur absolue de 5 x plus 7 inférieure ou égale à 3. On obtient x compris entre moins 2 et moins quatre cinquièmes."],
-["Une équation du second degré s’écrit a x au carré plus b x plus c égale 0, avec a différent de 0.","Résolvons x au carré plus x égale 2. On la met sous la forme x au carré plus x moins 2 égale 0.","On complète le carré : x plus un demi, au carré, moins 9 quarts, égale 0.","On factorise : x moins 1, fois x plus 2, égale 0.","Donc x égal 1, ou x égal moins 2. L’ensemble solution est 1 et moins 2."],
-["Une inéquation compare deux expressions avec plus petit ou plus grand. Ses solutions forment souvent un intervalle.","Prenons 3 x plus 5, strictement inférieur à 2 x moins 1.","On regroupe : 3 x moins 2 x, inférieur à moins 1 moins 5. Donc x est strictement inférieur à moins 6.","Moins 8 est solution, mais 0 ne l’est pas."],
-["Prenons maintenant un tiers moins 2 sur x au carré, inférieur ou égal à 5 sur 3 x.","La variable ne peut pas être nulle : l’ensemble de validité est les réels, privés de 0.","On met tout du même côté, avec le même dénominateur. On obtient x moins 6, fois x plus 1, sur 3 x au carré, inférieur ou égal à 0.","Les points critiques sont moins 1, 0 et 6. On dresse le tableau de signes.","Le quotient est négatif entre moins 1 et 0, et entre 0 et 6. On garde moins 1 et 6, mais on exclut 0.","La solution est l’intervalle de moins 1 inclus à 0 exclu, réuni à l’intervalle de 0 exclu à 6 inclus."],
-["À retenir. Pour une équation avec dénominateur, on cherche d’abord l’ensemble de validité, et on vérifie la solution à la fin.","Valeur absolue égale b : aucune solution si b est négatif, deux solutions sinon.","Pour une inéquation avec quotient, on utilise un tableau de signes, et on exclut les valeurs qui annulent le dénominateur.","Bravo, tu as terminé la séquence !"]
+[
+"Bienvenue sur Campus Flex !",
+"Dans cette séquence, tu vas apprendre à résoudre des équations et des inéquations dans l’ensemble des réels."
+],
+[
+"Une équation d’inconnue x est une égalité entre deux expressions.",
+"Une solution est une valeur de x qui rend l’égalité vraie.",
+"Prenons x au carré plus 11 x plus 8, égale 13 x plus 11. Pour x égal moins 1, les deux côtés valent moins 2. Pour x égal 3, les deux côtés valent 50.",
+"Moins 1 et 3 sont donc solutions. Deux équations qui ont les mêmes solutions sont dites équivalentes."
+],
+[
+"Certaines équations ont des dénominateurs. Il faut d’abord trouver l’ensemble de validité.",
+"Les dénominateurs s’annulent pour x égal 2 et x égal moins 2. L’ensemble de validité est donc les réels, privés de moins 2 et de 2.",
+"On multiplie tout par x plus 2, fois x moins 2, pour effacer les fractions. On obtient : x moins 1, égale 2 fois x moins 2, plus 4 fois x plus 2.",
+"On développe : x moins 1, égale 6 x plus 4. Donc 5 x égale moins 5, et x égale moins 1.",
+"Moins 1 appartient à l’ensemble de validité : c’est bien la solution."
+],
+[
+"Pour une équation avec valeur absolue de x moins a, égale b, on regarde d’abord le signe de b.",
+"Si b est négatif, il n’y a aucune solution. Par exemple, valeur absolue de 2 x plus 3, égale moins 1, n’a pas de solution.",
+"Si b est positif, on écrit x moins a égale b, ou x moins a égale moins b. Pour valeur absolue de 3 x moins 2 égale 4 : x égal 2, ou x égal moins deux tiers.",
+"Pour une inéquation, valeur absolue de x moins a inférieure ou égale à b, on écrit : moins b, inférieur ou égal à x moins a, inférieur ou égal à b.",
+"Par exemple, valeur absolue de 5 x plus 7 inférieure ou égale à 3. On obtient x compris entre moins 2 et moins quatre cinquièmes."
+],
+[
+"Une équation du second degré s’écrit a x au carré plus b x plus c égale 0, avec a différent de 0.",
+"Résolvons x au carré plus x égale 2. On la met sous la forme x au carré plus x moins 2 égale 0.",
+"On complète le carré : x plus un demi, au carré, moins 9 quarts, égale 0.",
+"On factorise : x moins 1, fois x plus 2, égale 0.",
+"Donc x égal 1, ou x égal moins 2. L’ensemble solution est 1 et moins 2."
+],
+[
+"Une inéquation compare deux expressions avec plus petit ou plus grand. Ses solutions forment souvent un intervalle.",
+"Prenons 3 x plus 5, strictement inférieur à 2 x moins 1.",
+"On regroupe : 3 x moins 2 x, inférieur à moins 1 moins 5. Donc x est strictement inférieur à moins 6.",
+"Moins 8 est solution, mais 0 ne l’est pas."
+],
+[
+"Prenons maintenant un tiers moins 2 sur x au carré, inférieur ou égal à 5 sur 3 x.",
+"La variable ne peut pas être nulle : l’ensemble de validité est les réels, privés de 0.",
+"On met tout du même côté, avec le même dénominateur. On obtient x moins 6, fois x plus 1, sur 3 x au carré, inférieur ou égal à 0.",
+"Les points critiques sont moins 1, 0 et 6. On dresse le tableau de signes.",
+"Le quotient est négatif entre moins 1 et 0, et entre 0 et 6. On garde moins 1 et 6, mais on exclut 0.",
+"La solution est l’intervalle de moins 1 inclus à 0 exclu, réuni à l’intervalle de 0 exclu à 6 inclus."
+],
+[
+"Où utilise-t-on cette notion ? En économie, le seuil de rentabilité se calcule avec une équation. Avec une recette de 500 francs par article et un coût de 200 francs par article plus 90 000 francs fixes, on résout 500 x égale 200 x plus 90 000, donc x égale 300 articles.",
+"En physique, deux mobiles qui roulent l’un vers l’autre se rencontrent quand leurs positions sont égales. Avec 20 t égale 60 moins 10 t, on trouve t égale 2 heures, à 40 kilomètres du départ.",
+"En géométrie, parmi les rectangles de périmètre 40 mètres, l’aire x fois 20 moins x s’écrit 100 moins x moins 10 au carré. Elle est maximale, 100 mètres carrés, pour x égal 10 : c’est un carré."
+],
+[
+"À retenir. Pour une équation avec dénominateur, on cherche d’abord l’ensemble de validité, et on vérifie la solution à la fin.",
+"Valeur absolue égale b : aucune solution si b est négatif, deux solutions sinon.",
+"Pour une inéquation avec quotient, on utilise un tableau de signes, et on exclut les valeurs qui annulent le dénominateur.",
+"Bravo, tu as terminé la séquence !"
+]
 ];
 var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
 var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
