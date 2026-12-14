@@ -435,7 +435,7 @@
         <label for="select-format">Format de l'épreuve :</label>
         <select id="select-format">
           <option value="qcm">QCM (corrigé automatiquement)</option>
-          <option value="document">Document (texte collé, PDF ou Word)</option>
+          <option value="document">Document / code HTML (texte collé, code HTML, PDF ou Word)</option>
         </select>
       </div>
 
@@ -484,7 +484,7 @@ Points : 2</pre>
 
       <div id="bloc-document" style="display: none;">
         <div class="section-title">📄 Épreuve en document</div>
-        <p style="font-size: 13px; color: var(--muted);">Les élèves lisent le sujet sur la page et/ou le téléchargent en PDF ou en Word. Il n'y a pas de correction automatique. Pour mettre un fichier en ligne, envoie-le sur GitHub puis colle son lien ici.</p>
+        <p style="font-size: 13px; color: var(--muted);">Colle le sujet et le corrigé : soit depuis Word, soit en code HTML (bouton « 💻 Coller du code HTML » sous chaque zone). Les élèves lisent le sujet sur la page et/ou le téléchargent en PDF ou en Word. Il n'y a pas de correction automatique. Pour mettre un fichier en ligne, envoie-le sur GitHub puis colle son lien ici.</p>
 
         <div class="row">
           <label for="eval-url-pdf">Sujet — lien du PDF :</label>
@@ -837,6 +837,19 @@ Points : 2</pre>
       texteQuestion.value = donnees && donnees.question ? donnees.question : "";
       carte.appendChild(texteQuestion);
 
+      const ligneHtml = document.createElement("label");
+      ligneHtml.style.cssText = "display:flex;gap:8px;align-items:center;margin:6px 0;font-size:13px;font-weight:bold;";
+      const caseHtml = document.createElement("input");
+      caseHtml.type = "checkbox";
+      caseHtml.className = "champ-html";
+      caseHtml.checked = !!(donnees && donnees.html);
+      ligneHtml.appendChild(caseHtml);
+      ligneHtml.appendChild(document.createTextNode("💻 La question et les choix sont en code HTML"));
+      carte.appendChild(ligneHtml);
+      const apercuHtml = document.createElement("div");
+      apercuHtml.style.cssText = "display:none;margin:6px 0;padding:10px;border:2px dashed #2c3e8c;border-radius:10px;background:#fff;line-height:1.7;overflow-x:auto;";
+      carte.appendChild(apercuHtml);
+
       const champImage = document.createElement("input");
       champImage.type = "text";
       champImage.className = "champ-image";
@@ -904,6 +917,28 @@ Points : 2</pre>
         }
       });
 
+      function majApercuHtml() {
+        if (!caseHtml.checked) {
+          apercuHtml.style.display = "none";
+          apercuHtml.innerHTML = "";
+          texteQuestion.placeholder = "Texte de la question";
+          return;
+        }
+        texteQuestion.placeholder = "Code HTML de la question";
+        const lettres = ["A", "B", "C", "D"];
+        let h = "<div>" + nettoyerQcmHtml(texteQuestion.value) + "</div>";
+        carte.querySelectorAll(".champ-choix").forEach(function(c, i) {
+          h += "<div>" + lettres[i] + ". " + nettoyerQcmHtml(c.value) + "</div>";
+        });
+        apercuHtml.innerHTML = h;
+        apercuHtml.style.display = "block";
+      }
+      caseHtml.addEventListener("change", majApercuHtml);
+      carte.addEventListener("input", function(e) {
+        if (caseHtml.checked && (e.target === texteQuestion || e.target.classList.contains("champ-choix"))) majApercuHtml();
+      });
+      majApercuHtml();
+
       return carte;
     }
 
@@ -934,6 +969,7 @@ Points : 2</pre>
         const choix = Array.from(champsChoix).map(function(c) { return c.value.trim(); });
         const radioCoche = carte.querySelector("input[type='radio']:checked");
         const points = parseInt(carte.querySelector(".champ-points").value, 10) || 1;
+        const htmlOn = carte.querySelector(".champ-html").checked;
 
         if (!texte) {
           erreur = "Question " + (index + 1) + " : le texte est obligatoire.";
@@ -949,9 +985,10 @@ Points : 2</pre>
         }
 
         questions.push({
-          question: texte,
+          question: htmlOn ? nettoyerQcmHtml(texte) : texte,
+          html: htmlOn,
           image: image || "",
-          choix: choix,
+          choix: htmlOn ? choix.map(nettoyerQcmHtml) : choix,
           bonneReponse: parseInt(radioCoche.value, 10),
           points: points,
           active: true
@@ -1904,6 +1941,18 @@ Points : 2</pre>
       return { html: '<div class="cf-html">' + (css ? "<style>" + css + "</style>" : "") + contenu + "</div>", avert: avert };
     }
 
+    function nettoyerQcmHtml(code) {
+      const d = new DOMParser().parseFromString(String(code || ""), "text/html");
+      d.querySelectorAll("script, style, iframe, object, embed, link, meta, base, form").forEach(function(n) { n.remove(); });
+      d.querySelectorAll("*").forEach(function(n) {
+        Array.from(n.attributes).forEach(function(a) {
+          if (/^on/i.test(a.name)) n.removeAttribute(a.name);
+          else if (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+        });
+      });
+      return d.body.innerHTML;
+    }
+
     // Crée une zone de collage (étiquette + zone + note + bouton effacer)
     function creerZoneCollage(o) {
       const bloc = document.createElement("div");
@@ -2067,7 +2116,8 @@ Points : 2</pre>
           image: carte.querySelector(".champ-image").value.trim(),
           choix: Array.from(carte.querySelectorAll(".champ-choix")).map(function(c) { return c.value.trim(); }),
           bonneReponse: radio ? parseInt(radio.value, 10) : null,
-          points: parseInt(carte.querySelector(".champ-points").value, 10) || 1
+          points: parseInt(carte.querySelector(".champ-points").value, 10) || 1,
+          html: !!(carte.querySelector(".champ-html") && carte.querySelector(".champ-html").checked)
         };
       });
       return ep;
@@ -2233,7 +2283,8 @@ Points : 2</pre>
 
           const texte = document.createElement("div");
           texte.style.cssText = "font-weight:bold;white-space:pre-wrap;margin-bottom:8px;";
-          texte.textContent = q.question || "(question vide)";
+          if (q.html) { texte.style.whiteSpace = "normal"; texte.innerHTML = nettoyerQcmHtml(q.question); }
+          else { texte.textContent = q.question || "(question vide)"; }
           carte.appendChild(texte);
 
           if (q.image) {
@@ -2251,7 +2302,8 @@ Points : 2</pre>
             radio.type = "radio";
             radio.name = "apercu-q" + i;
             const span = document.createElement("span");
-            span.textContent = (lettres[idx] || "") + ". " + (c || "(choix vide)");
+            if (q.html) { span.innerHTML = (lettres[idx] || "") + ". " + nettoyerQcmHtml(c); }
+            else { span.textContent = (lettres[idx] || "") + ". " + (c || "(choix vide)"); }
             const marque = document.createElement("strong");
             marque.style.cssText = "color:#1e8449;font-size:12px;margin-left:6px;";
             span.appendChild(marque);
