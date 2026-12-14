@@ -133,6 +133,13 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 </section>
 
 <section class="slide">
+ <h2 class="r">Où l’utilise-t-on ?</h2>
+ <div class="box" data-j="0"><b class="ok">Météorologie · températures et pluie</b><br>Moyenne et <b>médiane</b> des températures ; <b>histogramme</b> de la pluviométrie par mois.</div>
+ <div class="box" data-j="1"><b class="ok">Santé publique · croissance des enfants</b><br>Moyenne et <b>écart-type</b> de la taille selon l’âge, pour repérer un retard de croissance.</div>
+ <div class="box" data-j="2"><b class="ok">Agriculture · rendements</b><br>Deux variétés de maïs : même moyenne, mais la plus <b>régulière</b> a le plus petit écart-type.</div>
+</section>
+
+<section class="slide">
  <h2 class="r">À retenir</h2>
  <div class="box" data-j="0"><div class="w"><table><tr><th>Position</th><th>Dispersion</th></tr><tr><td>mode, médiane, quartiles, moyenne</td><td>étendue, écart moyen, variance, écart-type</td></tr></table></div></div>
  <div class="box" data-j="1"><b>Discret</b> : bâtons et polygones. <b>Continu</b> : histogramme et polygones cumulés.</div>
@@ -154,17 +161,81 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 "use strict";
 var slides=[].slice.call(document.querySelectorAll(".slide"));
 var N=[
-["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas présenter et représenter une série statistique, puis calculer ses caractéristiques de position et de dispersion."],
-["Une série statistique porte sur une population, et étudie un caractère, qualitatif ou quantitatif.","Prenons une bibliothèque de 1500 livres. La population, ce sont les livres. Le caractère étudié est le genre d’ouvrage : il est qualitatif.","La fréquence d’une modalité est son effectif, divisé par l’effectif total.","On obtient : manuels scolaires 450, soit 0,30 ; romans 150, soit 0,10 ; poésie 300, soit 0,20 ; documents 600, soit 0,40."],
-["Pour un caractère quantitatif continu, ou très étendu, on regroupe les valeurs en classes.","Prenons 2000 notes sur 20, regroupées en cinq classes : de 0 inclus à 4 exclu, de 4 à 8, de 8 à 12, de 12 à 16, et de 16 à 20 inclus.","La fréquence en pourcentage est l’effectif de la classe, divisé par l’effectif total, fois 100.","Les effectifs sont 46, 358, 1172, 400 et 24. Les fréquences sont 2,3 ; 17,9 ; 58,6 ; 20 et 1,2 pour cent."],
-["Prenons des notes de 7 à 15, avec les effectifs 1, 3, 2, 3, 5, 2 et 3. Il y a 19 élèves.","L’effectif cumulé croissant d’une note compte les élèves ayant une note inférieure ou égale. On obtient 1, 4, 6, 9, 14, 16 et 19.","L’effectif cumulé décroissant compte les élèves ayant une note supérieure ou égale : 19, 18, 15, 13, 10, 5 et 3.","La fréquence cumulée est l’effectif cumulé divisé par l’effectif total, 19. Par exemple, 4 sur 19 fait environ 21 pour cent."],
-["Une enquête sur le nombre d’enfants de 50 foyers donne les effectifs 5, 3, 9, 15, 10 et 8, pour 0 à 5 enfants.","Le diagramme en bâtons associe à chaque valeur un bâton dont la hauteur est l’effectif.","En joignant les sommets des bâtons, on obtient le polygone des effectifs.","Les effectifs cumulés croissants sont 5, 8, 17, 32, 42 et 50. Les fréquences cumulées croissantes sont 10, 16, 34, 64, 84 et 100 pour cent."],
-["Pour un caractère continu, on construit un histogramme : des rectangles dont la base est l’amplitude de la classe.","Les classes ont la même amplitude, 4 : la hauteur de chaque rectangle est proportionnelle à l’effectif.","Voici l’histogramme de nos 2000 notes. Le rectangle de 8 à 12 domine, avec 1172 notes.","En joignant les milieux des côtés supérieurs des rectangles, on obtient le polygone des effectifs."],
-["Reprenons une série de 80 notes, classées de 5 en 5 : les effectifs sont 12, 20, 32 et 16.","Les effectifs cumulés croissants sont 12, 32, 64 et 80. Les effectifs cumulés décroissants sont 80, 68, 48 et 16.","Pour le polygone des effectifs cumulés croissants, on part du point 0, 0, puis on place les bornes supérieures des classes avec les effectifs cumulés croissants.","Pour le polygone des effectifs cumulés décroissants, on place les bornes inférieures avec les effectifs cumulés décroissants, et le dernier point à 20, d’ordonnée 0.","Les deux courbes se croisent à la hauteur 40, la moitié de l’effectif : l’abscisse, environ 11,25, donne la médiane."],
-["Reprenons les 50 foyers. Le mode est la modalité d’effectif maximal : c’est 3 enfants, avec 15 foyers.","La médiane est la modalité dont les effectifs cumulés croissants et décroissants atteignent au moins la moitié de l’effectif total, soit 25. C’est encore 3.","L’étendue est la différence entre la plus grande et la plus petite valeur : 5 moins 0, soit 5.","Le premier quartile est la plus petite valeur pour laquelle au moins 25 pour cent des données sont inférieures ou égales. Ici, N sur 4 vaut 12,5, donc Q1 égale 2.","Pour 25, on trouve Q2 égale 3. Pour 37,5, on trouve Q3 égale 4.","Le diagramme cumulatif des effectifs est un escalier : 0, puis 5, 8, 17, 32, 42 et 50. On y lit les quartiles."],
-["Pour mesurer la dispersion, prenons la série 8, 9, 12 et 13, d’effectifs 2, 3, 2 et 1. L’effectif total est 8.","La moyenne est 2 fois 8, plus 3 fois 9, plus 2 fois 12, plus 13, le tout divisé par 8. Cela fait 10.","L’écart moyen absolu est la moyenne des distances à la moyenne : 2 fois 2, plus 3 fois 1, plus 2 fois 2, plus 3, sur 8, soit 1,75.","La variance est la moyenne des carrés des écarts : 8 plus 3 plus 8 plus 9, sur 8, soit 3,5.","L’écart-type est la racine carrée de la variance : racine de 3,5, soit environ 1,87."],
-["Quand les modalités sont des classes, on utilise les centres : 2, 6, 10, 14 et 18, avec les effectifs 5, 14, 20, 7 et 4.","L’étendue est la borne supérieure de la dernière classe moins la borne inférieure de la première : 20 moins 0, soit 20.","Le mode est le centre de la classe d’effectif maximal : 10.","La moyenne vaut 464 sur 50, soit 9,28.","L’écart moyen absolu vaut 164,64 sur 50, soit 3,2928.","La variance vaut 5192 sur 50, moins 9,28 au carré, soit 17,7216. L’écart-type est sa racine carrée, environ 4,21."],
-["À retenir. Les caractéristiques de position, mode, médiane, quartiles et moyenne, disent où se situent les données. Celles de dispersion, étendue, écart moyen absolu, variance et écart-type, disent comment elles sont réparties.","Les représentations : bâtons et polygones pour le discret, histogramme et polygones cumulés pour le continu.","Le croisement des polygones cumulés donne la médiane.","Bravo, tu as terminé la séquence !"]
+[
+"Bienvenue sur Campus Flex !",
+"Dans cette séquence, tu vas présenter et représenter une série statistique, puis calculer ses caractéristiques de position et de dispersion."
+],
+[
+"Une série statistique porte sur une population, et étudie un caractère, qualitatif ou quantitatif.",
+"Prenons une bibliothèque de 1500 livres. La population, ce sont les livres. Le caractère étudié est le genre d’ouvrage : il est qualitatif.",
+"La fréquence d’une modalité est son effectif, divisé par l’effectif total.",
+"On obtient : manuels scolaires 450, soit 0,30 ; romans 150, soit 0,10 ; poésie 300, soit 0,20 ; documents 600, soit 0,40."
+],
+[
+"Pour un caractère quantitatif continu, ou très étendu, on regroupe les valeurs en classes.",
+"Prenons 2000 notes sur 20, regroupées en cinq classes : de 0 inclus à 4 exclu, de 4 à 8, de 8 à 12, de 12 à 16, et de 16 à 20 inclus.",
+"La fréquence en pourcentage est l’effectif de la classe, divisé par l’effectif total, fois 100.",
+"Les effectifs sont 46, 358, 1172, 400 et 24. Les fréquences sont 2,3 ; 17,9 ; 58,6 ; 20 et 1,2 pour cent."
+],
+[
+"Prenons des notes de 7 à 15, avec les effectifs 1, 3, 2, 3, 5, 2 et 3. Il y a 19 élèves.",
+"L’effectif cumulé croissant d’une note compte les élèves ayant une note inférieure ou égale. On obtient 1, 4, 6, 9, 14, 16 et 19.",
+"L’effectif cumulé décroissant compte les élèves ayant une note supérieure ou égale : 19, 18, 15, 13, 10, 5 et 3.",
+"La fréquence cumulée est l’effectif cumulé divisé par l’effectif total, 19. Par exemple, 4 sur 19 fait environ 21 pour cent."
+],
+[
+"Une enquête sur le nombre d’enfants de 50 foyers donne les effectifs 5, 3, 9, 15, 10 et 8, pour 0 à 5 enfants.",
+"Le diagramme en bâtons associe à chaque valeur un bâton dont la hauteur est l’effectif.",
+"En joignant les sommets des bâtons, on obtient le polygone des effectifs.",
+"Les effectifs cumulés croissants sont 5, 8, 17, 32, 42 et 50. Les fréquences cumulées croissantes sont 10, 16, 34, 64, 84 et 100 pour cent."
+],
+[
+"Pour un caractère continu, on construit un histogramme : des rectangles dont la base est l’amplitude de la classe.",
+"Les classes ont la même amplitude, 4 : la hauteur de chaque rectangle est proportionnelle à l’effectif.",
+"Voici l’histogramme de nos 2000 notes. Le rectangle de 8 à 12 domine, avec 1172 notes.",
+"En joignant les milieux des côtés supérieurs des rectangles, on obtient le polygone des effectifs."
+],
+[
+"Reprenons une série de 80 notes, classées de 5 en 5 : les effectifs sont 12, 20, 32 et 16.",
+"Les effectifs cumulés croissants sont 12, 32, 64 et 80. Les effectifs cumulés décroissants sont 80, 68, 48 et 16.",
+"Pour le polygone des effectifs cumulés croissants, on part du point 0, 0, puis on place les bornes supérieures des classes avec les effectifs cumulés croissants.",
+"Pour le polygone des effectifs cumulés décroissants, on place les bornes inférieures avec les effectifs cumulés décroissants, et le dernier point à 20, d’ordonnée 0.",
+"Les deux courbes se croisent à la hauteur 40, la moitié de l’effectif : l’abscisse, environ 11,25, donne la médiane."
+],
+[
+"Reprenons les 50 foyers. Le mode est la modalité d’effectif maximal : c’est 3 enfants, avec 15 foyers.",
+"La médiane est la modalité dont les effectifs cumulés croissants et décroissants atteignent au moins la moitié de l’effectif total, soit 25. C’est encore 3.",
+"L’étendue est la différence entre la plus grande et la plus petite valeur : 5 moins 0, soit 5.",
+"Le premier quartile est la plus petite valeur pour laquelle au moins 25 pour cent des données sont inférieures ou égales. Ici, N sur 4 vaut 12,5, donc Q1 égale 2.",
+"Pour 25, on trouve Q2 égale 3. Pour 37,5, on trouve Q3 égale 4.",
+"Le diagramme cumulatif des effectifs est un escalier : 0, puis 5, 8, 17, 32, 42 et 50. On y lit les quartiles."
+],
+[
+"Pour mesurer la dispersion, prenons la série 8, 9, 12 et 13, d’effectifs 2, 3, 2 et 1. L’effectif total est 8.",
+"La moyenne est 2 fois 8, plus 3 fois 9, plus 2 fois 12, plus 13, le tout divisé par 8. Cela fait 10.",
+"L’écart moyen absolu est la moyenne des distances à la moyenne : 2 fois 2, plus 3 fois 1, plus 2 fois 2, plus 3, sur 8, soit 1,75.",
+"La variance est la moyenne des carrés des écarts : 8 plus 3 plus 8 plus 9, sur 8, soit 3,5.",
+"L’écart-type est la racine carrée de la variance : racine de 3,5, soit environ 1,87."
+],
+[
+"Quand les modalités sont des classes, on utilise les centres : 2, 6, 10, 14 et 18, avec les effectifs 5, 14, 20, 7 et 4.",
+"L’étendue est la borne supérieure de la dernière classe moins la borne inférieure de la première : 20 moins 0, soit 20.",
+"Le mode est le centre de la classe d’effectif maximal : 10.",
+"La moyenne vaut 464 sur 50, soit 9,28.",
+"L’écart moyen absolu vaut 164,64 sur 50, soit 3,2928.",
+"La variance vaut 5192 sur 50, moins 9,28 au carré, soit 17,7216. L’écart-type est sa racine carrée, environ 4,21."
+],
+[
+"Où utilise-t-on cette notion ? En météorologie, on calcule la moyenne et la médiane des températures, et on représente la pluie de chaque mois par un histogramme.",
+"En santé publique, on suit la croissance des enfants avec la moyenne et l’écart-type de la taille selon l’âge, pour repérer un retard de croissance.",
+"En agriculture, pour comparer deux variétés de maïs, on regarde la moyenne du rendement, mais aussi l’écart-type : à moyenne égale, la variété la plus régulière est celle qui a le plus petit écart-type."
+],
+[
+"À retenir. Les caractéristiques de position, mode, médiane, quartiles et moyenne, disent où se situent les données. Celles de dispersion, étendue, écart moyen absolu, variance et écart-type, disent comment elles sont réparties.",
+"Les représentations : bâtons et polygones pour le discret, histogramme et polygones cumulés pour le continu.",
+"Le croisement des polygones cumulés donne la médiane.",
+"Bravo, tu as terminé la séquence !"
+]
 ];
 var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
 var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
