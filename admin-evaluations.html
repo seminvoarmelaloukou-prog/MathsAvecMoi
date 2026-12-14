@@ -273,6 +273,10 @@
     .zone-collage td, .zone-collage th { border: 1px solid #999; padding: 3px 6px; }
     .zone-bloc .zone-note { font-size: 12px; color: #c0392b; margin-top: 4px; }
     .zone-bloc .zone-effacer { margin-top: 6px; padding: 4px 10px; font-size: 12px; }
+    .zone-code { margin-top: 8px; }
+    .zone-code summary { cursor: pointer; font-weight: bold; padding: 6px 0; }
+    .zone-code-champ { width: 100%; min-height: 170px; margin-top: 6px; font-family: monospace; font-size: 12px; line-height: 1.4; }
+    .zone-code .zone-bouton { margin: 6px 6px 0 0; padding: 4px 10px; font-size: 12px; }
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1854,6 +1858,52 @@ Points : 2</pre>
       return el.textContent.replace(/[\s\u00a0]/g, "") === "" && !el.querySelector("img, table");
     }
 
+
+    // ---- Zone « code HTML » : coller du code HTML (styles <style> limités à la zone, scripts retirés) ----
+    function cfPortee(css) {
+      try {
+        const feuille = new CSSStyleSheet();
+        feuille.replaceSync(css);
+        const prefixe = ".cf-html";
+        const regle = function(r) {
+          if (r.type === 1) {
+            const sels = r.selectorText.split(",").map(function(s) {
+              s = s.trim().replace(/^(html|body|:root)\b\s*/i, "");
+              return s ? prefixe + " " + s : prefixe;
+            }).join(", ");
+            return sels + "{" + r.style.cssText + "}";
+          }
+          if (r.type === 4) return "@media " + r.conditionText + "{" + Array.from(r.cssRules).map(regle).join("") + "}";
+          if (r.type === 5 || r.type === 7) return r.cssText;
+          return "";
+        };
+        return Array.from(feuille.cssRules).map(regle).join("\n");
+      } catch (e) { return null; }
+    }
+
+    function nettoyerCodeHtml(code) {
+      const doc = new DOMParser().parseFromString(code, "text/html");
+      const avert = [];
+      const racine = doc.body.querySelector(".cf-html");
+      const styles = [];
+      doc.querySelectorAll("style").forEach(function(s) {
+        const css = (racine && racine.contains(s)) ? s.textContent : cfPortee(s.textContent);
+        if (css === null) avert.push("Un bloc <style> n'a pas pu être appliqué (navigateur trop ancien) : utilise des styles en ligne.");
+        else styles.push(css);
+        s.remove();
+      });
+      doc.querySelectorAll("script, iframe, object, embed, link, meta, base, form").forEach(function(n) { n.remove(); });
+      doc.querySelectorAll("*").forEach(function(n) {
+        Array.from(n.attributes).forEach(function(a) {
+          if (/^on/i.test(a.name)) n.removeAttribute(a.name);
+          else if (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+        });
+      });
+      const contenu = racine ? racine.innerHTML : doc.body.innerHTML;
+      const css = styles.join("\n");
+      return { html: '<div class="cf-html">' + (css ? "<style>" + css + "</style>" : "") + contenu + "</div>", avert: avert };
+    }
+
     // Crée une zone de collage (étiquette + zone + note + bouton effacer)
     function creerZoneCollage(o) {
       const bloc = document.createElement("div");
@@ -1883,6 +1933,37 @@ Points : 2</pre>
       btnEffacer.textContent = "Effacer cette zone";
       btnEffacer.addEventListener("click", function() { zone.innerHTML = ""; note.textContent = ""; });
       bloc.appendChild(btnEffacer);
+
+      const det = document.createElement("details");
+      det.className = "zone-code";
+      const sum = document.createElement("summary");
+      sum.textContent = "💻 Coller du code HTML";
+      det.appendChild(sum);
+      const champCode = document.createElement("textarea");
+      champCode.className = "zone-code-champ";
+      champCode.spellcheck = false;
+      champCode.setAttribute("autocapitalize", "off");
+      champCode.placeholder = "Colle ici le code HTML, puis touche « Appliquer ce code ».";
+      det.appendChild(champCode);
+      const btnAppliquer = document.createElement("button");
+      btnAppliquer.type = "button";
+      btnAppliquer.className = "secondaire zone-bouton";
+      btnAppliquer.textContent = "Appliquer ce code";
+      btnAppliquer.addEventListener("click", function() {
+        if (!champCode.value.trim()) { note.textContent = "Colle d'abord du code HTML."; return; }
+        const r = nettoyerCodeHtml(champCode.value);
+        zone.innerHTML = r.html;
+        note.textContent = r.avert.join(" ");
+        zone.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      det.appendChild(btnAppliquer);
+      const btnVoir = document.createElement("button");
+      btnVoir.type = "button";
+      btnVoir.className = "secondaire zone-bouton";
+      btnVoir.textContent = "Voir le code actuel";
+      btnVoir.addEventListener("click", function() { champCode.value = zone.innerHTML; });
+      det.appendChild(btnVoir);
+      bloc.appendChild(det);
 
       zone.addEventListener("paste", function(e) {
         e.preventDefault();
