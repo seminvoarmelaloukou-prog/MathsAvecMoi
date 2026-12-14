@@ -20,6 +20,9 @@
     try { return parseInt(localStorage.getItem(clef(cle)), 10) > Date.now(); } catch (e) { return false; }
   };
 
+  CF.effacer = function (cle) { try { localStorage.removeItem(clef(cle)); } catch (e) {} };
+  CF.arreter = function () { if (courant) courant.arreter(); };
+
   CF.demarrer = function (o) {
     css();
     if (courant) courant.arreter();
@@ -27,7 +30,7 @@
     if (o.cle) {
       try {
         var s = parseInt(localStorage.getItem(clef(o.cle)), 10);
-        if (s > Date.now()) fin = s; else localStorage.setItem(clef(o.cle), String(fin));
+        if (s > Date.now() || (s && o.strict)) fin = s; else localStorage.setItem(clef(o.cle), String(fin));
       } catch (e) {}
     }
     var declenchees = {};
@@ -55,6 +58,7 @@
     barre.innerHTML = "<span class='cf-min-temps'></span><span class='cf-min-texte'></span>";
     document.body.appendChild(barre);
     document.body.style.paddingTop = barre.offsetHeight + "px";
+    document.documentElement.style.setProperty("--cf-min-h", barre.offsetHeight + "px");
     var elT = barre.querySelector(".cf-min-temps"), elX = barre.querySelector(".cf-min-texte");
     var banniere = null, finie = false;
 
@@ -82,7 +86,7 @@
       if (reste <= 0 && !finie) {
         finie = true; clearInterval(h);
         dire("⏰ Le temps est écoulé !", 3);
-        if (o.cle) { try { localStorage.removeItem(clef(o.cle)); } catch (e) {} }
+        if (o.cle && !o.strict) { try { localStorage.removeItem(clef(o.cle)); } catch (e) {} }
         if (o.onFin) o.onFin();
       }
     }
@@ -90,9 +94,8 @@
 
     courant = {
       arreter: function () {
-        clearInterval(h); barre.remove(); if (banniere) banniere.remove();
-        document.body.style.paddingTop = ""; document.removeEventListener("pointerdown", reveil);
-        if (o.cle) { try { localStorage.removeItem(clef(o.cle)); } catch (e) {} }
+        clearInterval(h); barre.remove(); if (banniere && !finie) banniere.remove();
+        document.body.style.paddingTop = ""; document.documentElement.style.removeProperty("--cf-min-h"); document.removeEventListener("pointerdown", reveil);
         courant = null;
       },
       restant: function () { return Math.max(0, Math.round((fin - Date.now()) / 1000)); }

@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="campus-menu.css">
 <script src="campus-menu.js" defer></script>
 <script src="programme.js"></script>
+<script src="cf-minuteur.js"></script>
 <style>
 [hidden]{display:none !important}
 .retour{margin-bottom:14px;min-height:44px;padding:8px 16px}
@@ -49,7 +50,7 @@
 .epreuve:disabled{opacity:.75}
 
 /* Barre de composition */
-.barre-compo{position:sticky;top:0;z-index:5;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin-bottom:16px;font-weight:800}
+.barre-compo{position:sticky;top:var(--cf-min-h,0px);z-index:5;background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:10px 14px;margin-bottom:16px;font-weight:800}
 .barre-compo .ligne{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .chrono{color:var(--ink)}
 .chrono.urgent{color:var(--error)}
@@ -571,24 +572,20 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
   }
 
+  function cleChrono() { return "compo_" + uid + "_" + type + "_" + epreuveId; }
+
   function arreterChrono() {
     if (timer) { clearInterval(timer); timer = null; }
+    if (window.CFMinuteur) { CFMinuteur.arreter(); }
     $("chrono").hidden = true;
   }
 
   function demarrerChrono(minutes) {
     finChrono = Date.now() + minutes * 60000;
-    var c = $("chrono");
-    c.hidden = false;
-    c.classList.remove("urgent");
-    function tic() {
-      var reste = Math.max(0, Math.round((finChrono - Date.now()) / 1000));
-      c.textContent = "Temps restant : " + formater(reste);
-      if (reste <= 60) { c.classList.add("urgent"); }
-      if (reste <= 0) { arreterChrono(); c.hidden = false; c.textContent = "Temps écoulé"; envoyer(true); }
-    }
-    tic();
-    timer = setInterval(tic, 1000);
+    $("chrono").hidden = true;
+    // Barre de minuteur avec alertes à 10, 5 et 1 minute
+    // « strict » : si l'élève quitte la page, le temps continue de s'écouler et reprend là où il en était
+    CFMinuteur.demarrer({ secondes: minutes * 60, cle: cleChrono(), strict: true, onFin: function () { setTimeout(function () { envoyer(true); }, 0); } });
   }
 
   $("btn-abandonner").addEventListener("click", function () {
@@ -621,6 +618,7 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     envoiEnCours = true;
     $("confirmation").hidden = true;
     arreterChrono();
+    if (window.CFMinuteur) { CFMinuteur.effacer(cleChrono()); }
 
     var reponses = {}, score = 0, total = 0;
     cles.forEach(function (key) {
@@ -697,6 +695,7 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
 
   function arreterChronoDoc() {
     if (timerDoc) { clearInterval(timerDoc); timerDoc = null; }
+    if (window.CFMinuteur) { CFMinuteur.arreter(); }
     $("chrono-document").hidden = true;
   }
 
@@ -719,22 +718,15 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     if (ep.enonceHtml) { texte.innerHTML = ep.enonceHtml; texte.hidden = false; } else { texte.hidden = true; }
 
     if (ep.duree) {
-      var fin = Date.now() + ep.duree * 60000;
-      var c = $("chrono-document");
-      c.hidden = false; c.classList.remove("urgent");
-      var tic = function () {
-        var reste = Math.max(0, Math.round((fin - Date.now()) / 1000));
-        if (reste <= 0) {
-          arreterChronoDoc();
+      CFMinuteur.demarrer({
+        secondes: ep.duree * 60,
+        cle: cleChrono(),
+        strict: true,
+        onFin: function () {
           liens.innerHTML = ""; texte.innerHTML = ""; texte.hidden = true;
           info.hidden = false; info.textContent = "Le temps est écoulé : le sujet n'est plus affiché.";
-          return;
         }
-        c.textContent = "Temps restant : " + formater(reste);
-        if (reste <= 300) { c.classList.add("urgent"); }
-      };
-      tic();
-      timerDoc = setInterval(tic, 1000);
+      });
     }
 
     if (ep.corrigeUrl || ep.corrigeWordUrl || ep.corrigeHtml) {
