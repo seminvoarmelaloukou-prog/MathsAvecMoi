@@ -125,6 +125,13 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 </section>
 
 <section class="slide">
+ <h2 class="r">Où l’utilise-t-on ?</h2>
+ <div class="box" data-j="0"><b class="ok">Physique · trajectoire d’un ballon</b><br>h(t) = −5t² + 20t = −5t(t − 4) : le ballon retombe à <b>t = 4 s</b> ; hauteur maximale <b>20 m</b> à t = 2 s.</div>
+ <div class="box" data-j="1"><b class="ok">Électricité · résistances en parallèle</b><br><b>R = <span class="fr"><span>R₁R₂</span><span>R₁ + R₂</span></span></b> : avec 6 Ω et 3 Ω, R = 18/9 = <b>2 Ω</b>.</div>
+ <div class="box" data-j="2"><b class="ok">Économie · coût moyen</b><br>C(x) = 200x + 90 000 : coût moyen <b>C(x)/x = 200 + 90 000/x</b>, qui diminue quand x augmente.</div>
+</section>
+
+<section class="slide">
  <h2 class="r">À retenir</h2>
  <div class="box" data-j="0">Un zéro α d’un polynôme permet de <b>factoriser par (x − α)</b>.</div>
  <div class="box" data-j="1">Second degré : la <b>forme canonique</b> et β disent si on peut factoriser.</div>
@@ -146,16 +153,77 @@ ol{padding-left:1.3em;margin:6px 0}li{margin:8px 0}
 "use strict";
 var slides=[].slice.call(document.querySelectorAll(".slide"));
 var N=[
-["Bienvenue sur Campus Flex !","Dans cette séquence, tu vas étudier les polynômes et les fractions rationnelles : zéros, factorisation et signe."],
-["Un monôme est une fonction de la forme a x puissance n. Un polynôme est une somme de monômes.","Prenons f de x égale 1 moins 3 x, fois moins x plus 2, plus x fois x au carré moins x, plus 2.","On développe, on réduit et on ordonne : f de x égale x au cube, plus 2 x au carré, moins 7 x, plus 4.","Le monôme de degré 2 est 2 x au carré. Le coefficient du monôme de degré 3 est 1. Le terme constant est 4. Le degré de f est 3.","Deux polynômes sont égaux s’ils ont le même degré et les mêmes coefficients, degré par degré. Le degré d’un produit est la somme des degrés."],
-["Un zéro, ou racine, d’un polynôme P est un nombre alpha tel que P de alpha égale 0.","Prenons P de x égale x au carré moins racine de 2 fois x. P de 2 vaut 4 moins 2 racine de 2. P de moins racine de 2 vaut 4. P de racine de 2 vaut 0.","Donc racine de 2 est un zéro de P.","Propriété : alpha est un zéro d’un polynôme p de degré n, si et seulement si p de x égale x moins alpha, fois q de x, où q est un polynôme de degré n moins 1.","Autre exemple : R de x égale 2 x moins 3 x au carré. R de x égale 0 équivaut à x égale 0, ou x égale deux tiers."],
-["Pour factoriser un polynôme par x moins alpha, on utilise la division euclidienne, ou les coefficients indéterminés.","Prenons p de x égale x au cube moins x au carré plus 3 x moins 10. p de 2 égale 8 moins 4 plus 6 moins 10, soit 0 : 2 est un zéro.","Division par x moins 2. x au cube divisé par x donne x au carré, il reste x au carré plus 3 x moins 10. Puis x donne x, il reste 5 x moins 10. Puis 5, et il reste 0.","Le quotient est q de x égale x au carré plus x plus 5.","Autre méthode : on pose q de x égale a x au carré plus b x plus c, et on développe x moins 2, fois q de x. On identifie : a égale 1, b moins 2 a égale moins 1, c moins 2 b égale 3, et moins 2 c égale moins 10.","On trouve a égale 1, b égale 1, c égale 5. C’est le même quotient : p de x égale x moins 2, fois x au carré plus x plus 5."],
-["Un polynôme du second degré s’écrit a x au carré plus b x plus c, avec a différent de 0.","On le met sous forme canonique : a fois, x plus b sur 2 a, au carré, moins bêta, où bêta égale b au carré moins 4 a c, sur 4 a au carré.","Si bêta est négatif, on ne peut pas factoriser. Si bêta est nul, p de x égale a fois x plus b sur 2 a, au carré. Si bêta est positif, on factorise avec x plus b sur 2 a, moins racine de bêta, et x plus b sur 2 a, plus racine de bêta.","Exemple : x au carré moins 3 x plus 2 égale x moins 3 sur 2, au carré, moins un quart. Bêta vaut un quart : on factorise en x moins 1, fois x moins 2.","Autre exemple : 2 x au carré plus 7 x plus 29. Ici b au carré moins 4 a c vaut moins 183. Bêta est négatif : on ne peut pas factoriser."],
-["Un polynôme de degré 1 s’écrit a x plus b, avec a différent de 0. Il s’annule en moins b sur a.","Si a est positif, a x plus b est négatif avant moins b sur a, et positif après.","Si a est négatif, c’est l’inverse : positif avant, négatif après.","Étudions r de x égale 2 moins 3 x, fois x moins 1. Les zéros sont deux tiers et 1.","On dresse le tableau de signes : r de x est négatif avant deux tiers, positif entre deux tiers et 1, négatif après 1."],
-["Une fraction rationnelle est une fraction dont le numérateur et le dénominateur sont des polynômes.","Prenons G de x égale moins 2 x au cube moins x au carré plus 4 x plus 3, sur x au carré moins x moins 2.","Le dénominateur s’écrit x moins 2, fois x plus 1. L’ensemble de définition est donc les réels privés de moins 1 et de 2.","Au numérateur, trois demis est un zéro. Par division, on trouve moins 2 x au carré moins 4 x moins 2, c’est-à-dire moins 2 fois x plus 1, au carré.","On simplifie sur D : G de x égale x plus 1, fois moins 2 x plus 3, sur x moins 2. Moins 1 annule aussi le dénominateur : le seul zéro de G est trois demis."],
-["Pour étudier le signe de G, on utilise la forme simplifiée, en excluant moins 1 et 2.","Les valeurs importantes sont moins 1, trois demis et 2. On dresse le tableau de signes.","Le signe de G est : positif avant moins 1, négatif entre moins 1 et trois demis, positif entre trois demis et 2, et négatif après 2.","Donc G de x est strictement positif sur l’union de moins l’infini, moins 1, et de trois demis, 2."],
-["Prenons F de x égale x au cube moins 6 x au carré plus 11 x moins 6, sur x au carré plus x moins 2.","Le dénominateur se factorise : x moins 1, fois x plus 2. L’ensemble de définition est les réels privés de moins 2 et de 1.","Au numérateur, 1 est un zéro, car 1 moins 6 plus 11 moins 6 égale 0. Le quotient est x au carré moins 5 x plus 6, c’est-à-dire x moins 2, fois x moins 3.","On simplifie : F de x égale x moins 2, fois x moins 3, sur x plus 2, sur E.","Le signe : négatif avant moins 2, positif entre moins 2 et 2, négatif entre 2 et 3, positif après 3. Sans oublier d’exclure 1."],
-["À retenir. Un zéro alpha d’un polynôme permet de factoriser par x moins alpha.","Pour le second degré, la forme canonique et bêta disent si on peut factoriser.","Pour le signe d’une fraction rationnelle, on factorise, on exclut les valeurs interdites, et on dresse un tableau de signes.","Bravo, tu as terminé la séquence !"]
+[
+"Bienvenue sur Campus Flex !",
+"Dans cette séquence, tu vas étudier les polynômes et les fractions rationnelles : zéros, factorisation et signe."
+],
+[
+"Un monôme est une fonction de la forme a x puissance n. Un polynôme est une somme de monômes.",
+"Prenons f de x égale 1 moins 3 x, fois moins x plus 2, plus x fois x au carré moins x, plus 2.",
+"On développe, on réduit et on ordonne : f de x égale x au cube, plus 2 x au carré, moins 7 x, plus 4.",
+"Le monôme de degré 2 est 2 x au carré. Le coefficient du monôme de degré 3 est 1. Le terme constant est 4. Le degré de f est 3.",
+"Deux polynômes sont égaux s’ils ont le même degré et les mêmes coefficients, degré par degré. Le degré d’un produit est la somme des degrés."
+],
+[
+"Un zéro, ou racine, d’un polynôme P est un nombre alpha tel que P de alpha égale 0.",
+"Prenons P de x égale x au carré moins racine de 2 fois x. P de 2 vaut 4 moins 2 racine de 2. P de moins racine de 2 vaut 4. P de racine de 2 vaut 0.",
+"Donc racine de 2 est un zéro de P.",
+"Propriété : alpha est un zéro d’un polynôme p de degré n, si et seulement si p de x égale x moins alpha, fois q de x, où q est un polynôme de degré n moins 1.",
+"Autre exemple : R de x égale 2 x moins 3 x au carré. R de x égale 0 équivaut à x égale 0, ou x égale deux tiers."
+],
+[
+"Pour factoriser un polynôme par x moins alpha, on utilise la division euclidienne, ou les coefficients indéterminés.",
+"Prenons p de x égale x au cube moins x au carré plus 3 x moins 10. p de 2 égale 8 moins 4 plus 6 moins 10, soit 0 : 2 est un zéro.",
+"Division par x moins 2. x au cube divisé par x donne x au carré, il reste x au carré plus 3 x moins 10. Puis x donne x, il reste 5 x moins 10. Puis 5, et il reste 0.",
+"Le quotient est q de x égale x au carré plus x plus 5.",
+"Autre méthode : on pose q de x égale a x au carré plus b x plus c, et on développe x moins 2, fois q de x. On identifie : a égale 1, b moins 2 a égale moins 1, c moins 2 b égale 3, et moins 2 c égale moins 10.",
+"On trouve a égale 1, b égale 1, c égale 5. C’est le même quotient : p de x égale x moins 2, fois x au carré plus x plus 5."
+],
+[
+"Un polynôme du second degré s’écrit a x au carré plus b x plus c, avec a différent de 0.",
+"On le met sous forme canonique : a fois, x plus b sur 2 a, au carré, moins bêta, où bêta égale b au carré moins 4 a c, sur 4 a au carré.",
+"Si bêta est négatif, on ne peut pas factoriser. Si bêta est nul, p de x égale a fois x plus b sur 2 a, au carré. Si bêta est positif, on factorise avec x plus b sur 2 a, moins racine de bêta, et x plus b sur 2 a, plus racine de bêta.",
+"Exemple : x au carré moins 3 x plus 2 égale x moins 3 sur 2, au carré, moins un quart. Bêta vaut un quart : on factorise en x moins 1, fois x moins 2.",
+"Autre exemple : 2 x au carré plus 7 x plus 29. Ici b au carré moins 4 a c vaut moins 183. Bêta est négatif : on ne peut pas factoriser."
+],
+[
+"Un polynôme de degré 1 s’écrit a x plus b, avec a différent de 0. Il s’annule en moins b sur a.",
+"Si a est positif, a x plus b est négatif avant moins b sur a, et positif après.",
+"Si a est négatif, c’est l’inverse : positif avant, négatif après.",
+"Étudions r de x égale 2 moins 3 x, fois x moins 1. Les zéros sont deux tiers et 1.",
+"On dresse le tableau de signes : r de x est négatif avant deux tiers, positif entre deux tiers et 1, négatif après 1."
+],
+[
+"Une fraction rationnelle est une fraction dont le numérateur et le dénominateur sont des polynômes.",
+"Prenons G de x égale moins 2 x au cube moins x au carré plus 4 x plus 3, sur x au carré moins x moins 2.",
+"Le dénominateur s’écrit x moins 2, fois x plus 1. L’ensemble de définition est donc les réels privés de moins 1 et de 2.",
+"Au numérateur, trois demis est un zéro. Par division, on trouve moins 2 x au carré moins 4 x moins 2, c’est-à-dire moins 2 fois x plus 1, au carré.",
+"On simplifie sur D : G de x égale x plus 1, fois moins 2 x plus 3, sur x moins 2. Moins 1 annule aussi le dénominateur : le seul zéro de G est trois demis."
+],
+[
+"Pour étudier le signe de G, on utilise la forme simplifiée, en excluant moins 1 et 2.",
+"Les valeurs importantes sont moins 1, trois demis et 2. On dresse le tableau de signes.",
+"Le signe de G est : positif avant moins 1, négatif entre moins 1 et trois demis, positif entre trois demis et 2, et négatif après 2.",
+"Donc G de x est strictement positif sur l’union de moins l’infini, moins 1, et de trois demis, 2."
+],
+[
+"Prenons F de x égale x au cube moins 6 x au carré plus 11 x moins 6, sur x au carré plus x moins 2.",
+"Le dénominateur se factorise : x moins 1, fois x plus 2. L’ensemble de définition est les réels privés de moins 2 et de 1.",
+"Au numérateur, 1 est un zéro, car 1 moins 6 plus 11 moins 6 égale 0. Le quotient est x au carré moins 5 x plus 6, c’est-à-dire x moins 2, fois x moins 3.",
+"On simplifie : F de x égale x moins 2, fois x moins 3, sur x plus 2, sur E.",
+"Le signe : négatif avant moins 2, positif entre moins 2 et 2, négatif entre 2 et 3, positif après 3. Sans oublier d’exclure 1."
+],
+[
+"Où utilise-t-on cette notion ? En physique, la hauteur d’un ballon lancé est un polynôme du second degré : h de t égale moins 5 t au carré plus 20 t. En factorisant, on voit qu’il retombe à t égale 4 secondes, et sa hauteur maximale est 20 mètres, à t égale 2 secondes.",
+"En électricité, deux résistances en parallèle ont pour résistance équivalente R 1 fois R 2, sur R 1 plus R 2 : c’est une fraction rationnelle. Avec 6 ohms et 3 ohms, on trouve 18 sur 9, soit 2 ohms.",
+"En économie, le coût moyen est le coût total divisé par la quantité : c’est une fraction rationnelle. Avec 200 x plus 90 000, il vaut 200 plus 90 000 sur x, et il diminue quand la production augmente."
+],
+[
+"À retenir. Un zéro alpha d’un polynôme permet de factoriser par x moins alpha.",
+"Pour le second degré, la forme canonique et bêta disent si on peut factoriser.",
+"Pour le signe d’une fraction rationnelle, on factorise, on exclut les valeurs interdites, et on dresse un tableau de signes.",
+"Bravo, tu as terminé la séquence !"
+]
 ];
 var VIT=[{r:.85,n:"Lent"},{r:1,n:"Normal"},{r:1.2,n:"Rapide"}];
 var synth=window.speechSynthesis,k=0,j=0,jeton=0,lect=false,vit=1;
