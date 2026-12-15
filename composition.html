@@ -19,6 +19,7 @@
 <script src="campus-menu.js" defer></script>
 <script src="programme.js"></script>
 <script src="cf-minuteur.js"></script>
+<script src="cf-apercu.js"></script>
 <style>
 [hidden]{display:none !important}
 .retour{margin-bottom:14px;min-height:44px;padding:8px 16px}
@@ -495,11 +496,11 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
   function preparerDepart(id, ep, nb) {
     $("titre-depart").textContent = libelleType() + " — " + (ep.titre || "") + (ep.sequence ? " (" + ep.sequence + ")" : "") + (ep.partie ? " · " + nomPartie(ep.partie) : "");
     var infos = [nb + " question" + (nb > 1 ? "s" : "")];
-    if (type === "officielle" && ep.duree) infos.push("durée : " + ep.duree + " minutes");
+    if (ep.duree) infos.push("durée : " + ep.duree + " minutes");
     $("infos-depart").textContent = infos.join(" · ");
     $("regle-depart").textContent = type === "officielle"
       ? "Tu n'as droit qu'à une seule tentative." + (ep.duree ? " Le chronomètre démarre dès que tu appuies sur « Commencer »." : "")
-      : "C'est un entraînement : tu pourras recommencer autant de fois que tu veux.";
+      : "C'est un entraînement : tu pourras recommencer autant de fois que tu veux." + (ep.duree ? " Le chronomètre démarre dès que tu appuies sur « Commencer »." : "");
     montrer("card-depart");
   }
 
@@ -521,7 +522,8 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
       div.className = "question";
       var h3 = document.createElement("h3");
       h3.id = "q-titre-" + key;
-      h3.textContent = "Question " + (index + 1) + " : " + (q.question || "");
+      if (q.html) { h3.innerHTML = "Question " + (index + 1) + " : " + nettoyerQcmHtml(q.question); }
+      else { h3.textContent = "Question " + (index + 1) + " : " + (q.question || ""); }
       div.appendChild(h3);
       if (q.image) {
         var img = document.createElement("img");
@@ -536,7 +538,8 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
         var label = document.createElement("label");
         var input = document.createElement("input");
         input.type = "radio"; input.name = "question_" + key; input.value = i;
-        var span = document.createElement("span"); span.textContent = texte;
+        var span = document.createElement("span");
+        if (q.html) { span.innerHTML = nettoyerQcmHtml(texte); } else { span.textContent = texte; }
         label.appendChild(input); label.appendChild(span);
         ch.appendChild(label);
       });
@@ -554,7 +557,7 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     if (type === "officielle") { window.onbeforeunload = function () { return ""; }; }
 
     arreterChrono();
-    if (type === "officielle" && ep.duree) { demarrerChrono(ep.duree); }
+    if (ep.duree) { demarrerChrono(ep.duree); }
     majProgression();
     montrer("zone-qcm");
   }
@@ -570,6 +573,18 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
   function formater(s) {
     var m = Math.floor(s / 60), r = s % 60;
     return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r;
+  }
+
+  function nettoyerQcmHtml(code) {
+    const d = new DOMParser().parseFromString(String(code || ""), "text/html");
+    d.querySelectorAll("script, style, iframe, object, embed, link, meta, base, form").forEach(function(n) { n.remove(); });
+    d.querySelectorAll("*").forEach(function(n) {
+      Array.from(n.attributes).forEach(function(a) {
+        if (/^on/i.test(a.name)) n.removeAttribute(a.name);
+        else if (/^(href|src|xlink:href)$/i.test(a.name) && /^\s*javascript:/i.test(a.value)) n.removeAttribute(a.name);
+      });
+    });
+    return d.body.innerHTML;
   }
 
   function cleChrono() { return "compo_" + uid + "_" + type + "_" + epreuveId; }
@@ -589,7 +604,7 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
   }
 
   $("btn-abandonner").addEventListener("click", function () {
-    enCours = false; arreterChrono(); window.onbeforeunload = null;
+    enCours = false; arreterChrono(); CFMinuteur.effacer(cleChrono()); window.onbeforeunload = null;
     ouvrirListe(matiere);
   });
 
@@ -715,7 +730,11 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
 
     if (ep.devoirUrl) lien(liens, ep.devoirUrl, "Télécharger le sujet (PDF)");
     if (ep.devoirWordUrl) lien(liens, ep.devoirWordUrl, "Télécharger le sujet (Word)");
-    if (ep.enonceHtml) { texte.innerHTML = ep.enonceHtml; texte.hidden = false; } else { texte.hidden = true; }
+    if (ep.enonceHtml) { texte.innerHTML = ep.enonceHtml; texte.hidden = false; }
+    else if (ep.devoirUrl) {
+      texte.innerHTML = ""; var apS = document.createElement("div"); apS.className = "cf-apercu"; apS.setAttribute("data-url", ep.devoirUrl);
+      texte.appendChild(apS); texte.hidden = false; CFApercu.activer(texte);
+    } else { texte.hidden = true; }
 
     if (ep.duree) {
       CFMinuteur.demarrer({
@@ -731,6 +750,10 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
 
     if (ep.corrigeUrl || ep.corrigeWordUrl || ep.corrigeHtml) {
       if (corrigeDispo(ep)) {
+        if (!ep.corrigeHtml && ep.corrigeUrl) {
+          var apC = document.createElement("div"); apC.className = "cf-apercu"; apC.setAttribute("data-url", ep.corrigeUrl); apC.style.marginTop = "14px";
+          zone.appendChild(apC); CFApercu.activer(zone);
+        }
         if (ep.corrigeUrl || ep.corrigeWordUrl) {
           var bloc = document.createElement("div"); bloc.className = "liens"; bloc.style.marginTop = "14px";
           if (ep.corrigeUrl) lien(bloc, ep.corrigeUrl, "Voir le corrigé (PDF)");
