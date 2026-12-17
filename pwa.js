@@ -2,9 +2,13 @@
 (function () {
   "use strict";
 
+  // Chemin du dossier où se trouve pwa.js (racine du site), même depuis une sous-page
+  var RACINE = (document.currentScript && document.currentScript.src)
+    ? document.currentScript.src.replace(/pwa\.js.*$/, "") : "";
+
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function (err) {
+      navigator.serviceWorker.register(RACINE + "sw.js").catch(function (err) {
         console.warn("Service worker non enregistré :", err);
       });
     });

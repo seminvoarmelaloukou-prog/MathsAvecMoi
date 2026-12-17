@@ -193,7 +193,15 @@
     d.appendChild(cadre);
     // la vidéo ne se charge que si l'élève l'ouvre (économise ses données mobiles)
     d.addEventListener("toggle", function () {
-      if (!d.open || cadre.firstChild) { return; }
+      if (!d.open) { return; }
+      if (cadre.firstChild && String(cadre.firstChild.className).indexOf("pc-hors") === -1) { return; }
+      cadre.textContent = "";
+      if (window.navigator && navigator.onLine === false) {
+        var m = el("p", "pc-vide pc-hors", "La vidéo n’est pas disponible hors connexion. Reconnecte-toi à Internet pour la regarder.");
+        m.style.cssText = "color:#fff;padding:14px;margin:0;font-style:normal";
+        cadre.appendChild(m);
+        return;
+      }
       var f = el("iframe");
       f.src = lienVideo;
       f.title = titre || "Vidéo";
@@ -354,6 +362,11 @@
     onglets.appendChild(bCours);
     onglets.appendChild(bVideos);
 
+    var etat = el("p", "pc-info");
+    etat.id = "pc-etat";
+    etat.setAttribute("role", "status");
+    etat.hidden = true;
+
     var pCours = el("div", "pc-panneau");
     var pVideos = el("div", "pc-panneau");
     pCours.appendChild(el("p", "pc-info", "Chargement des cours…"));
@@ -376,6 +389,7 @@
     });
     choisir(window.location.hash === "#videos" ? "videos" : "cours");
 
+    carte.appendChild(etat);
     carte.appendChild(onglets);
     carte.appendChild(pCours);
     carte.appendChild(pVideos);
@@ -399,7 +413,7 @@
       document.head.appendChild(t);
     }
 
-    return { pCours: pCours, pVideos: pVideos };
+    return { pCours: pCours, pVideos: pVideos, etat: etat };
   }
 
   function afficherDonnees(zones, cours, videos) {
@@ -431,16 +445,60 @@
     else { zones.pVideos.appendChild(el("p", "pc-info", "Les vidéos de " + PAGE.matiere + " pour la " + PAGE.classeNom + " seront bientôt disponibles.")); }
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Copie locale des cours (lecture hors connexion / connexion lente)    */
+  /* ------------------------------------------------------------------ */
+  var CLE_CACHE = "cf_cours_" + (PAGE ? PAGE.classeId + "_" + PAGE.matiere : "");
+  var DELAI_LENT_MS = 7000;
+
+  function lireCache() {
+    try { var s = localStorage.getItem(CLE_CACHE); return s ? JSON.parse(s) : null; } catch (e) { return null; }
+  }
+  function ecrireCache(cours, videos) {
+    try { localStorage.setItem(CLE_CACHE, JSON.stringify({ t: Date.now(), cours: cours, videos: videos })); } catch (e) {}
+  }
+  function dateFr(t) {
+    try { return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return ""; }
+  }
+  function etat(zones, texte) { zones.etat.textContent = texte || ""; zones.etat.hidden = !texte; }
+
   function charger(zones) {
     var db = window.firebase.database();
+    var base = PAGE.classeId + "/" + PAGE.matiere;
+    var cache = lireCache();
+    var affiche = false;    // un contenu est déjà à l'écran
+    var termine = false;    // les données du serveur sont arrivées
+
+    function montrerCache(motif) {
+      if (affiche || !cache) { return; }
+      affiche = true;
+      afficherDonnees(zones, cache.cours, cache.videos);
+      etat(zones, motif + " Version enregistrée le " + dateFr(cache.t) + ".");
+    }
+
+    if (window.navigator && navigator.onLine === false) { montrerCache("Tu es hors connexion."); }
+    var minuteur = setTimeout(function () { if (!termine) { montrerCache("Connexion lente."); } }, DELAI_LENT_MS);
+
     function lire(chemin) {
       return db.ref(chemin).once("value").then(function (snap) {
-        return snap && snap.exists() ? snap.val() : null;
-      }, function (e) { console.error("Lecture impossible :", chemin, e); return null; });
+        return { ok: true, val: snap && snap.exists() ? snap.val() : null };
+      }, function (e) { console.error("Lecture impossible :", chemin, e); return { ok: false, val: null }; });
     }
-    var base = PAGE.classeId + "/" + PAGE.matiere;
+
     Promise.all([lire("cours/" + base), lire("videos/" + base)]).then(function (r) {
-      afficherDonnees(zones, r[0], r[1]);
+      termine = true;
+      clearTimeout(minuteur);
+      if (r[0].ok && r[1].ok) { ecrireCache(r[0].val, r[1].val); }
+      else if (cache) { montrerCache("Lecture impossible pour le moment."); return; }
+
+      // Si la copie locale est déjà à l'écran et que l'élève est en train de lire, on ne referme rien
+      if (affiche && (zones.pCours.querySelector("details[open]") || zones.pVideos.querySelector("details[open]"))) {
+        etat(zones, "Une version plus récente est disponible. Recharge la page pour la voir.");
+        return;
+      }
+      affiche = true;
+      afficherDonnees(zones, r[0].val, r[1].val);
+      etat(zones, "");
     });
   }
 
@@ -459,12 +517,17 @@
       return;
     }
 
+    var demarre = false;
     window.firebase.auth().onAuthStateChanged(function (user) {
       if (!user) { window.location.href = RACINE + "connexion.html"; return; }
+      if (demarre) { return; }
+      demarre = true;
+      charger(zones);
+      // Les administrateurs sont renvoyés vers leur page : vérification en parallèle,
+      // pour ne pas bloquer l'affichage quand il n'y a pas de connexion
       window.firebase.database().ref("administrateurs/" + user.uid).once("value").then(function (snapAdmin) {
-        if (snapAdmin && snapAdmin.exists()) { window.location.href = RACINE + "admin.html"; return; }
-        charger(zones);
-      }, function () { charger(zones); });
+        if (snapAdmin && snapAdmin.exists()) { window.location.href = RACINE + "admin.html"; }
+      }, function () {});
     });
   }
 
