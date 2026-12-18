@@ -180,7 +180,7 @@
         if (!classe) { $("info").textContent = "Ta classe n'est pas renseignée."; return null; }
         $("titre").textContent = "Diagnostic " + MATIERE + " – " + classe;
         // Écritures possibles de la classe (« Tle AB », « Tle A-B »…) : on essaie chacune
-        var candidats = [classe, classe.replace(/-/g, ""), classe.replace(/[\s-]+/g, ""), classe.replace(/-/g, " ")]
+        var candidats = [classe, classe.replace(/^(2nde|1re|Tle)([A-Z]+)$/, "$1 $2"), classe.replace(/-/g, ""), classe.replace(/[\s-]+/g, ""), classe.replace(/-/g, " ")]
           .filter(function (c, i, a) { return a.indexOf(c) === i; });
         var trouver = function (i) {
           if (i >= candidats.length) return Promise.resolve(null);
