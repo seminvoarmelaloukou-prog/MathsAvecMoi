@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nora, ton tuteur - Campus Flex</title>
+  <meta name="theme-color" content="#2c3e8c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="pwa-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap">
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <style>
+:root{
+      --bg:#FFFFFF; --paper:#F4F8FD; --grid:#D3DEF1; --ink:#2c3e8c; --text:#14203F; --muted:#46547A;
+      --line:#AEBBDA; --btn-bg:#2c3e8c; --btn-fg:#FFFFFF; --card:#FFFFFF; --amber:#f39c12; --hl:#FFF3CF;
+      --error:#B3261E; --ok:#1B7A3E; --indigo:#2c3e8c;
+    }
+    @media (prefers-color-scheme:dark){
+      :root{
+        --bg:#0E1630; --paper:#16213F; --grid:#243256; --ink:#A9BEFF; --text:#E8EDFB; --muted:#A3B0D2;
+        --line:#3F507F; --btn-bg:#A9BEFF; --btn-fg:#0E1630; --card:#0E1630; --hl:#2A2A1E;
+        --error:#FF8A80; --ok:#6FD39A; --indigo:#A9BEFF;
+      }
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{min-height:100vh;display:flex;flex-direction:column;color:var(--text);
+      font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;
+      background-color:var(--paper);
+      background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+      background-size:30px 30px}
+    :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+
+    /* Barre du haut (reste indigo) */
+    .barre{background:#2c3e8c;padding:10px 20px}
+    .marque{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+    .marque img{width:34px;height:34px;border-radius:8px;display:block}
+    .barre a:focus-visible{outline-color:#fff}
+
+    .btn,.btn-eval{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:12px 22px;border-radius:10px;background:var(--btn-bg);color:var(--btn-fg);border:2px solid var(--btn-bg);font:inherit;font-weight:700;text-decoration:none;text-align:center;cursor:pointer}
+    .btn-eval{display:block;width:100%;line-height:1.3;padding:13px 20px}
+    .btn-eval.secondaire{background:transparent;color:var(--ink);border-color:var(--ink)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+    .error{color:var(--error) !important;font-weight:600}
+    label{display:block;font-weight:700}
+    select,input[type="text"]{width:100%;min-height:50px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit}
+    select:focus,input[type="text"]:focus{border-color:var(--ink);outline:none;box-shadow:0 0 0 3px rgba(243,156,18,.45)}
+    .message-eval{font-size:.95rem;color:var(--muted);margin-top:4px}
+    .carte{background:var(--card);border:2px solid var(--ink);border-radius:6px;padding:20px 18px;margin-bottom:16px}
+    .carte h2{font-size:1.3rem;line-height:1.2;font-weight:800;color:var(--ink);margin-bottom:6px}
+    .description{color:var(--muted);margin-bottom:14px}
+    main{flex:1;width:100%;max-width:720px;margin:0 auto;padding:20px 16px 36px}
+    footer{background:#2c3e8c;color:#fff;text-align:center;padding:16px;font-size:.9rem}
+    footer a{color:inherit;text-decoration:underline}
+    [hidden]{display:none !important}
+    @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
+    /* Nora */
+    .nora-chat-container{display:flex;flex-direction:column;gap:12px}
+    .nora-modes{display:flex;gap:8px}
+    .nora-modes button{flex:1;min-height:46px;padding:8px 8px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:inherit;font-size:.9rem;font-weight:700;white-space:nowrap;cursor:pointer}
+    .nora-modes button.actif{background:var(--btn-bg);color:var(--btn-fg)}
+
+    .nora-messages{height:min(62vh,430px);min-height:280px;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:10px;
+      background-color:var(--paper);border:2px solid var(--line);border-radius:6px;text-align:left;
+      background-image:linear-gradient(var(--grid) 1px,transparent 1px);background-size:100% 30px}
+    .nora-message{max-width:88%;padding:10px 14px;border-radius:12px;overflow-wrap:anywhere;word-wrap:break-word;line-height:1.5}
+    .nora-message.eleve{align-self:flex-end;background:var(--btn-bg);color:var(--btn-fg);border-bottom-right-radius:4px}
+    .nora-message.nora{align-self:flex-start;background:var(--card);color:var(--text);border:2px solid var(--line);border-left:5px solid var(--amber);border-bottom-left-radius:4px}
+    .nora-message img{display:block;max-width:100%;max-height:160px;border-radius:6px;margin-bottom:6px}
+
+    .nora-apercu{display:none;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.95rem;color:var(--muted)}
+    .nora-apercu img{max-height:90px;max-width:140px;border-radius:6px;border:2px solid var(--line)}
+    .nora-apercu button{min-height:44px;padding:6px 14px;border:0;border-radius:10px;background:var(--error);color:#fff;font:inherit;font-size:.95rem;font-weight:700;cursor:pointer}
+
+    .nora-input-container{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+    .nora-input-container input[type="text"]{order:-1;flex:1 1 100%;min-width:0}
+    .nora-input-container .btn{flex:1;min-height:50px;padding:10px 16px}
+    .nora-btn-photo{flex:none;width:50px;min-height:50px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-size:1.2rem;cursor:pointer}
+    .nora-btn-photo:disabled{opacity:.5;cursor:not-allowed}
+    .nora-btn-vocal{flex:1;min-height:56px;padding:12px 20px;border-radius:10px;background:var(--btn-bg);color:var(--btn-fg);border:2px solid var(--btn-bg);font:inherit;font-weight:700;cursor:pointer}
+    .nora-btn-vocal:disabled{opacity:.6;cursor:not-allowed}
+    .nora-btn-vocal.enregistre{background:#B3261E;border-color:#B3261E;color:#fff}
+
+    @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+    @keyframes pulsation{0%,100%{box-shadow:0 0 0 0 rgba(179,38,30,.55)}50%{box-shadow:0 0 0 10px rgba(179,38,30,0)}}
+    .nora-message{animation:pop .3s ease both}
+    .nora-btn-vocal.enregistre{animation:pulsation 1.4s ease-out infinite}
+    .retour{display:inline-block;margin-bottom:14px;font-weight:700;color:var(--ink)}
+
+  </style>
+  <script src="campus-menu.js" defer></script>
+</head>
+<body>
+  <header class="barre">
+    <a class="marque" href="index.html"><img data-garder src="logo-icone.png" alt="">Campus Flex</a>
+  </header>
+  <main>
+    <a class="retour" href="profil.html">← Mon profil</a>
+    <section class="carte" id="card-nora">
+      <h2>🤖 Nora, ton tuteur IA</h2>
+      <p class="description">Pose tes questions dans toutes tes matières, par écrit, en vocal ou avec la photo d'un exercice.</p>
+
+      <div class="nora-chat-container">
+        <div class="nora-modes">
+          <button id="btn-mode-ecrit" class="actif">✍️ Mode Écrit</button>
+          <button id="btn-mode-vocal">🎤 Mode Vocal</button>
+        </div>
+
+        <div id="nora-messages" class="nora-messages" aria-live="polite">
+          <div class="nora-message nora">
+            <strong>Nora :</strong> Bonjour ! Je suis Nora, ton tuteur. Pose-moi tes questions en maths, en français, en anglais, en SVT, en PCT et dans tes autres matières !
+          </div>
+        </div>
+
+        <div class="nora-apercu" id="nora-apercu">
+          <img id="nora-apercu-img" alt="Photo de l'exercice" />
+          <span>Photo prête à envoyer</span>
+          <button type="button" id="nora-apercu-retirer">✕ Retirer</button>
+        </div>
+
+        <div class="nora-input-container" id="nora-input-ecrit">
+          <button type="button" id="nora-btn-photo" class="nora-btn-photo" title="Envoyer la photo d'un exercice" aria-label="Joindre la photo d'un exercice">📷</button>
+          <input type="file" id="nora-fichier-image" accept="image/*" style="display:none" />
+          <input type="text" id="nora-question-input" placeholder="Pose ta question ou joins un exercice 📷" />
+          <button id="nora-btn-envoyer" class="btn">Envoyer</button>
+        </div>
+
+        <div class="nora-input-container" id="nora-input-vocal">
+          <button id="nora-btn-parler" class="nora-btn-vocal">🎤 Appuie pour parler</button>
+        </div>
+
+        <p id="nora-message" class="message-eval"></p>
+      </div>
+    </section>
+  </main>
+  <footer>© 2026 Campus Flex - Tous droits réservés - <a href="contact.html">Contact</a></footer>
+  <script>
+    // Page réservée aux élèves connectés
+    auth.onAuthStateChanged(function(u) { if (!u) { window.location.href = "connexion.html"; } });
+
+    const btnModeEcrit = document.getElementById("btn-mode-ecrit");
+    const btnModeVocal = document.getElementById("btn-mode-vocal");
+    const noraMessages = document.getElementById("nora-messages");
+    const noraQuestionInput = document.getElementById("nora-question-input");
+    const noraBtnEnvoyer = document.getElementById("nora-btn-envoyer");
+    const noraInputEcrit = document.getElementById("nora-input-ecrit");
+    const noraInputVocal = document.getElementById("nora-input-vocal");
+    const noraBtnParler = document.getElementById("nora-btn-parler");
+    const noraMessage = document.getElementById("nora-message");
+
+    let modeActuel = "ecrit";
+    let reconnaissanceVocale = null;
+
+    const NORA_URL = "https://nora.seminvoarmelaloukou.workers.dev";
+    let noraHistorique = [];
+    let noraEnCours = false;
+    let noraImage = null; // { mime, data (base64), url (aperçu) }
+    const noraBtnPhoto = document.getElementById("nora-btn-photo");
+    const noraFichierImage = document.getElementById("nora-fichier-image");
+    const noraApercu = document.getElementById("nora-apercu");
+    const noraApercuImg = document.getElementById("nora-apercu-img");
+    const noraApercuRetirer = document.getElementById("nora-apercu-retirer");
+
+    // Réduit la photo (économise les données mobiles) et la convertit en JPEG
+    function preparerImage(fichier) {
+      return new Promise(function(resolve, reject) {
+        const urlTemp = URL.createObjectURL(fichier);
+        const img = new Image();
+        img.onload = function() {
+          const MAX = 1280;
+          let w = img.naturalWidth, h = img.naturalHeight;
+          const echelle = Math.min(1, MAX / Math.max(w, h));
+          w = Math.round(w * echelle); h = Math.round(h * echelle);
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.fillStyle = "#fff";
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          URL.revokeObjectURL(urlTemp);
+          let qualite = 0.8, url = canvas.toDataURL("image/jpeg", qualite);
+          while (url.length > 900000 && qualite > 0.4) {
+            qualite -= 0.1;
+            url = canvas.toDataURL("image/jpeg", qualite);
+          }
+          resolve({ mime: "image/jpeg", data: url.split(",")[1], url: url });
+        };
+        img.onerror = function() { URL.revokeObjectURL(urlTemp); reject(new Error("image")); };
+        img.src = urlTemp;
+      });
+    }
+
+    function retirerImageNora() {
+      noraImage = null;
+      noraFichierImage.value = "";
+      noraApercu.style.display = "none";
+      noraApercuImg.removeAttribute("src");
+    }
+
+    function nettoyerTexteNora(t) {
+      const SYM = {
+        to: "→", rightarrow: "→", Rightarrow: "⇒", Leftrightarrow: "⇔", leftrightarrow: "↔",
+        infty: "∞", pi: "π", alpha: "α", beta: "β", gamma: "γ", delta: "δ", theta: "θ",
+        lambda: "λ", mu: "μ", sigma: "σ", omega: "ω", Delta: "Δ", Omega: "Ω",
+        leq: "≤", le: "≤", geq: "≥", ge: "≥", neq: "≠", ne: "≠", approx: "≈", equiv: "≡",
+        pm: "±", times: "×", cdot: "×", div: "÷", in: "∈", notin: "∉", cup: "∪", cap: "∩",
+        subset: "⊂", forall: "∀", exists: "∃", sum: "Σ", int: "∫", partial: "∂",
+        ldots: "…", dots: "…", cdots: "…", degree: "°", circ: "°"
+      };
+      const SUP = { "0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","+":"⁺","-":"⁻","n":"ⁿ" };
+      const SUB = { "0":"₀","1":"₁","2":"₂","3":"₃","4":"₄","5":"₅","6":"₆","7":"₇","8":"₈","9":"₉" };
+      const enExp = s => /^[0-9+\-n]+$/.test(s) ? s.split("").map(c => SUP[c]).join("") : "^(" + s + ")";
+      const enInd = s => /^[0-9]+$/.test(s) ? s.split("").map(c => SUB[c]).join("") : (s.length > 1 ? "_(" + s + ")" : "_" + s);
+      return String(t)
+        .replace(/\\(?:text|mathrm|mathbf|textbf|operatorname)\{([^}]*)\}/g, "$1")
+        .replace(/\\(?:mathcal|mathbf|mathit|boldsymbol|vec|overrightarrow|overline)\{([^}]*)\}/g, "$1")
+        .replace(/\\mathbb\{([RNZQC])\}/g, (m, c) => ({R:"ℝ",N:"ℕ",Z:"ℤ",Q:"ℚ",C:"ℂ"}[c]))
+        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1)/($2)")
+        .replace(/\\sqrt\{([^}]*)\}/g, "√($1)")
+        .replace(/\\lim\s*_\{([^}]*)\}/g, "lim ($1)")
+        .replace(/\\lim\b/g, "lim")
+        .replace(/\^\{([^}]*)\}/g, (m, s) => enExp(s))
+        .replace(/\^([0-9n])/g, (m, s) => enExp(s))
+        .replace(/_\{([^}]*)\}/g, (m, s) => enInd(s))
+        .replace(/\\([a-zA-Z]+)/g, (m, w) => SYM[w] !== undefined ? SYM[w] : w)
+        .replace(/\\[()\[\]]/g, "")
+        .replace(/\\/g, "")
+        .replace(/[{}]/g, "")
+        .replace(/\$+/g, "")
+        .replace(/#{2,6}\s*/g, "")
+        .replace(/\*\*/g, "")
+        .replace(/^\s*-{3,}\s*$/gm, "")
+        .replace(/^\s*>\s?/gm, "")
+        .replace(/^\s*\*\s+/gm, "- ")
+        .replace(/[ \t]{2,}/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function ajouterMessageNora(expediteur, texte, horsHistorique, imageUrl) {
+      if (!horsHistorique) noraHistorique.push({ role: expediteur, texte: String(texte).slice(0, 800) + (imageUrl ? " [photo d'un exercice jointe]" : "") });
+      const div = document.createElement("div");
+      div.className = "nora-message " + expediteur;
+      div.style.whiteSpace = "pre-wrap";
+      const strong = document.createElement("strong");
+      strong.textContent = expediteur === "eleve" ? "Toi : " : "Nora : ";
+      div.appendChild(strong);
+      if (imageUrl) {
+        const miniature = document.createElement("img");
+        miniature.src = imageUrl;
+        miniature.alt = "Photo envoyée";
+        div.appendChild(miniature);
+      }
+      div.appendChild(document.createTextNode(expediteur === "nora" ? nettoyerTexteNora(texte) : texte));
+      noraMessages.appendChild(div);
+      noraMessages.scrollTop = noraMessages.scrollHeight;
+      return div;
+    }
+
+    const fileNora = []; // messages envoyés pendant que Nora répond
+
+    async function repondreNora(question, image, essaiNo) {
+      essaiNo = essaiNo || 0;
+      let relancer = false;
+      if (noraEnCours && essaiNo === 0) {
+        fileNora.push({ question: question, image: image || null });
+        noraMessage.textContent = "Message reçu ✅ Nora te répond à la suite.";
+        noraMessage.classList.remove("error");
+        return;
+      }
+      noraEnCours = true;
+      noraMessage.textContent = image ? "Nora regarde ta photo..." : "Nora réfléchit...";
+      noraMessage.classList.remove("error");
+
+      // Historique = ce qui précède cette question
+      const historique = noraHistorique.slice(-6);
+      noraHistorique.push({ role: "eleve", texte: String(question).slice(0, 800) + (image ? " [photo d'un exercice jointe]" : "") });
+
+      const controleur = new AbortController();
+      const minuteur = setTimeout(function() { controleur.abort(); }, image ? 60000 : 45000);
+      // Veille : si plus rien n'arrive pendant 20 s, on coupe pour ne jamais rester bloqué
+      let veille = null;
+      const armerVeille = function() {
+        clearTimeout(veille);
+        veille = setTimeout(function() { controleur.abort(); }, 20000);
+      };
+
+      try {
+        const reponse = await fetch(NORA_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            question: question,
+            historique: historique,
+            image: image ? { mime: image.mime, data: image.data } : undefined
+          }),
+          signal: controleur.signal
+        });
+        clearTimeout(minuteur); // le premier mot est arrivé : la suite s'affiche en direct
+        armerVeille();
+
+        const type = reponse.headers.get("Content-Type") || "";
+        if (type.indexOf("application/json") !== -1 || !reponse.body || !reponse.body.getReader) {
+          let texte = "";
+          try {
+            if (type.indexOf("application/json") !== -1) { const data = await reponse.json(); texte = (data && data.texte) || ""; }
+            else { texte = await reponse.text(); }
+          } catch (e) {}
+          if (texte && essaiNo < 2 && /\(code (503|500)\)/.test(texte)) {
+            relancer = true; // service surchargé : on réessaie tout seul
+          } else if (texte) ajouterMessageNora("nora", texte, texte.indexOf("(code ") !== -1);
+          else ajouterMessageNora("nora", "Je n'arrive pas à répondre pour le moment. Réessaie dans un instant !", true);
+        } else {
+          const bulle = ajouterMessageNora("nora", "…", true);
+          const noeud = bulle.lastChild;
+          const lecteur = reponse.body.getReader();
+          const decodeur = new TextDecoder();
+          let texte = "";
+          let coupe = false;
+          try {
+            while (true) {
+              const lecture = await lecteur.read();
+              if (lecture.done) break;
+              armerVeille();
+              texte += decodeur.decode(lecture.value, { stream: true });
+              noeud.nodeValue = nettoyerTexteNora(texte);
+              noraMessages.scrollTop = noraMessages.scrollHeight;
+            }
+          } catch (e) { coupe = true; /* coupure en route : on garde ce qui est déjà affiché */ }
+          if (texte) {
+            noeud.nodeValue = nettoyerTexteNora(texte) + (coupe ? "\n\n(Réponse interrompue. Renvoie ta question si besoin.)" : "");
+            noraHistorique.push({ role: "nora", texte: texte.slice(0, 800) });
+          } else {
+            noeud.nodeValue = coupe
+              ? "Je mets trop de temps à répondre. Renvoie ta question dans un instant !"
+              : "Je n'arrive pas à répondre pour le moment. Réessaie dans un instant !";
+          }
+        }
+        noraMessage.textContent = relancer ? "Nora est très demandée, elle réessaie..." : "";
+      } catch (erreur) {
+        console.error("Erreur Nora :", erreur);
+        const delai = erreur && erreur.name === "AbortError";
+        ajouterMessageNora("nora", delai
+          ? "Je mets trop de temps à répondre. Renvoie ta question dans un instant !"
+          : "Je n'arrive pas à joindre le serveur. Vérifie ta connexion puis réessaie !", true);
+        noraMessage.textContent = "";
+      } finally {
+        clearTimeout(minuteur);
+        clearTimeout(veille);
+        if (relancer) {
+          noraHistorique.pop(); // la question sera renvoyée : on évite le doublon
+          setTimeout(function() { repondreNora(question, image, essaiNo + 1); }, 3000 * (essaiNo + 1));
+          return;
+        }
+        noraEnCours = false;
+        // S'il y a des messages en attente, Nora y répond en une seule fois
+        if (fileNora.length) {
+          const lot = fileNora.splice(0);
+          const groupe = lot.map(function(x) { return x.question; }).join("\n");
+          const avecImage = lot.filter(function(x) { return x.image; })[0];
+          repondreNora(groupe, avecImage ? avecImage.image : null);
+        }
+      }
+    }
+
+    function initialiserReconnaissanceVocale() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        noraMessage.textContent = "Reconnaissance vocale non disponible.";
+        noraMessage.classList.add("error");
+        noraBtnParler.style.display = "none";
+        btnModeVocal.style.display = "none";
+        return;
+      }
+
+      try {
+        reconnaissanceVocale = new SpeechRecognition();
+        reconnaissanceVocale.lang = "fr-FR";
+        reconnaissanceVocale.continuous = false;
+        reconnaissanceVocale.interimResults = false;
+
+        reconnaissanceVocale.onstart = function() {
+          noraMessage.textContent = "🎤 Je t'écoute...";
+          noraBtnParler.textContent = "🔴 Enregistrement...";
+          noraBtnParler.classList.add("enregistre");
+        };
+
+        reconnaissanceVocale.onresult = function(event) {
+          const question = event.results[0][0].transcript;
+          ajouterMessageNora("eleve", question, true);
+          repondreNora(question);
+          noraMessage.textContent = "";
+          noraBtnParler.disabled = false;
+          noraBtnParler.textContent = "🎤 Appuie pour parler";
+          noraBtnParler.classList.remove("enregistre");
+        };
+
+        reconnaissanceVocale.onerror = function(event) {
+          noraMessage.textContent = "Erreur : " + event.error;
+          noraMessage.classList.add("error");
+          noraBtnParler.disabled = false;
+          noraBtnParler.textContent = "🎤 Appuie pour parler";
+          noraBtnParler.classList.remove("enregistre");
+        };
+
+        reconnaissanceVocale.onend = function() {
+          noraBtnParler.disabled = false;
+        };
+
+      } catch (erreur) {
+        noraMessage.textContent = "Vocal non disponible.";
+        noraMessage.classList.add("error");
+        noraBtnParler.style.display = "none";
+        btnModeVocal.style.display = "none";
+      }
+    }
+
+    btnModeEcrit.addEventListener("click", function() {
+      modeActuel = "ecrit";
+      noraInputEcrit.style.display = "flex";
+      noraInputVocal.style.display = "none";
+      btnModeEcrit.classList.add("actif");
+      btnModeVocal.classList.remove("actif");
+    });
+
+    btnModeVocal.addEventListener("click", function() {
+      modeActuel = "vocal";
+      noraInputEcrit.style.display = "none";
+      noraInputVocal.style.display = "flex";
+      btnModeEcrit.classList.remove("actif");
+      btnModeVocal.classList.add("actif");
+      if (!reconnaissanceVocale) initialiserReconnaissanceVocale();
+    });
+
+    noraBtnPhoto.addEventListener("click", function() {
+      noraFichierImage.click();
+    });
+
+    noraFichierImage.addEventListener("change", async function() {
+      const fichier = noraFichierImage.files && noraFichierImage.files[0];
+      if (!fichier) return;
+      if (!/^image\//.test(fichier.type)) {
+        noraMessage.textContent = "Choisis une photo (image).";
+        noraMessage.classList.add("error");
+        return;
+      }
+      noraMessage.textContent = "Préparation de la photo...";
+      noraMessage.classList.remove("error");
+      try {
+        noraImage = await preparerImage(fichier);
+        noraApercuImg.src = noraImage.url;
+        noraApercu.style.display = "flex";
+        noraMessage.textContent = "";
+      } catch (e) {
+        retirerImageNora();
+        noraMessage.textContent = "Impossible de lire cette photo. Essaie-en une autre.";
+        noraMessage.classList.add("error");
+      }
+    });
+
+    noraApercuRetirer.addEventListener("click", retirerImageNora);
+
+    noraBtnEnvoyer.addEventListener("click", function() {
+      let question = noraQuestionInput.value.trim();
+      if (!question && !noraImage) {
+        noraMessage.textContent = "Écris ta question ou joins la photo d'un exercice.";
+        noraMessage.classList.add("error");
+        return;
+      }
+      if (!question) question = "Aide-moi à comprendre et à résoudre cet exercice.";
+      const image = noraImage;
+      ajouterMessageNora("eleve", question, true, image ? image.url : null);
+      noraQuestionInput.value = "";
+      retirerImageNora();
+      repondreNora(question, image);
+    });
+
+    noraQuestionInput.addEventListener("keypress", function(e) {
+      if (e.key === "Enter") noraBtnEnvoyer.click();
+    });
+
+    noraBtnParler.addEventListener("click", function() {
+      if (!reconnaissanceVocale) initialiserReconnaissanceVocale();
+      if (!reconnaissanceVocale) {
+        noraMessage.textContent = "Vocal non disponible.";
+        noraMessage.classList.add("error");
+        return;
+      }
+      try {
+        noraBtnParler.disabled = true;
+        reconnaissanceVocale.start();
+      } catch (erreur) {
+        noraMessage.textContent = "Erreur micro.";
+        noraMessage.classList.add("error");
+        noraBtnParler.disabled = false;
+      }
+    });
+
+    
+  </script>
+</body>
+</html>
