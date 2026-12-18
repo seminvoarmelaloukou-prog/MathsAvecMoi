@@ -284,9 +284,12 @@
     }
 
     function chargerProfilAvecUtilisateur(user) {
-      db.ref("administrateurs/" + user.uid).once("value")
-        .then(function(snapAdmin) {
-          if (snapAdmin && snapAdmin.exists()) { window.location.href = "admin.html"; return Promise.reject(new Error("REDIRECT_ADMIN")); }
+      Promise.all([db.ref("administrateurs/" + user.uid).once("value"), db.ref("enseignants/" + user.uid).once("value")])
+        .then(function(r) {
+          const estAdmin = r[0] && r[0].exists();
+          const prof = r[1] && r[1].val();
+          if (prof && prof.statut === "actif") { window.location.href = "enseignant.html"; return Promise.reject(new Error("REDIRECT")); }
+          if (estAdmin) { window.location.href = "admin.html"; return Promise.reject(new Error("REDIRECT")); }
           return db.ref("eleves/" + user.uid).once("value");
         })
         .then(function(snapshot) {
@@ -294,7 +297,7 @@
           afficherProfil(snapshot.val());
         })
         .catch(function(erreur) {
-          if (erreur && erreur.message === "REDIRECT_ADMIN") return;
+          if (erreur && erreur.message === "REDIRECT") return;
           afficherErreurChargement("Erreur : " + (erreur.message || "inconnue"));
         });
     }
