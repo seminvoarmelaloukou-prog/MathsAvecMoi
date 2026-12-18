@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnostic - Campus Flex</title>
+<meta name="theme-color" content="#2c3e8c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap">
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+<script src="firebase-config.js"></script>
+<link rel="stylesheet" href="campus.css">
+<link rel="stylesheet" href="campus-menu.css">
+<script src="campus-menu.js" defer></script>
+<style>
+.hero{text-align:left}.hero p{color:var(--muted);margin-top:8px}
+.seq-titre{margin:22px 0 8px;color:var(--ink);font-size:1.05rem;font-weight:800}
+.question-card{background:var(--card);border:2px solid var(--line);border-left:5px solid var(--ink);border-radius:6px;padding:16px;margin-bottom:14px}
+.question-card p{margin-bottom:10px;line-height:1.5;overflow-wrap:anywhere;font-weight:700}
+.question-card img{max-width:100%;height:auto;margin:8px 0}
+.choix{display:flex;flex-direction:column;gap:10px}
+.choix label{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;font-weight:600;cursor:pointer;margin:0}
+.choix input{width:22px;height:22px;flex:none;accent-color:var(--ink)}
+.choix label:has(input:checked){border-color:var(--ink);background:var(--hl)}
+.actions{margin:20px 0;text-align:center}.actions .btn,.actions button{width:100%}
+.ligne-bilan{border:2px solid var(--line);border-left-width:8px;border-radius:8px;padding:12px 14px;margin:10px 0;background:var(--card)}
+.ligne-bilan.ok{border-left-color:#27ae60}.ligne-bilan.moyen{border-left-color:#f39c12}.ligne-bilan.faible{border-left-color:#c0392b}
+.ligne-bilan b{display:block;margin-bottom:4px}
+.ligne-bilan a{display:inline-block;margin-top:6px;font-weight:700}
+</style>
+</head>
+<body>
+<header class="barre">
+  <div class="barre-haut">
+    <a class="marque" href="index.html"><img data-garder src="logo-icone.png" alt="">Campus Flex</a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
+  </div>
+  <div class="menu-panneau" id="menu-principal" role="navigation" aria-label="Navigation principale">
+    <div class="interieur"><div class="liens">
+        <a href="profil.html">Mon profil</a>
+        <a href="matieres.html">Matières</a>
+        <a href="mes-resultats.html">Mes résultats</a>
+        <a href="index.html">Accueil</a>
+        <a href="#" class="sortie" data-deconnexion>Se déconnecter</a>
+    </div></div>
+  </div>
+</header>
+
+<main>
+  <section class="carte hero">
+    <h2 id="titre">Diagnostic</h2>
+    <p id="info">Chargement…</p>
+  </section>
+
+  <section id="dernier" class="carte" hidden></section>
+  <div id="questions"></div>
+  <div class="actions"><button id="envoyer" class="btn" disabled>Voir mon bilan</button></div>
+  <section id="bilan" class="carte" hidden></section>
+  <div class="actions"><a href="profil.html" class="btn sec">← Retour à mon profil</a></div>
+</main>
+<footer>© 2026 Campus Flex - Tous droits réservés - <a href="contact.html">Contact</a></footer>
+
+<script>
+(function () {
+  var MATIERE = new URLSearchParams(location.search).get("matiere") || "Mathématiques";
+  var SEUIL_OK = 0.7, SEUIL_MOYEN = 0.4;   // maîtrisée ≥ 70 % ; en cours ≥ 40 % ; sinon à réviser
+  var $ = function (id) { return document.getElementById(id); };
+  var db = null, uid = null, classe = null, seqs = [];
+
+  function propre(h) {
+    var d = new DOMParser().parseFromString(String(h || ""), "text/html");
+    d.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form").forEach(function (n) { n.remove(); });
+    d.querySelectorAll("*").forEach(function (n) {
+      Array.from(n.attributes).forEach(function (a) {
+        if (/^on/i.test(a.name) || (/^(href|src)$/i.test(a.name) && /^\s*javascript:/i.test(a.value))) n.removeAttribute(a.name);
+      });
+    });
+    return d.body.innerHTML;
+  }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+
+  function lienCours() {
+    var D = { "6e": "6eme", "5e": "5eme", "4e": "4eme", "3e": "3eme" };
+    var dossier = D[classe] || classe.replace(/^2de/, "2nde").replace(/\s+/g, "");
+    var slug = MATIERE === "Mathématiques" ? "maths" : MATIERE.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+    return slug + "/" + dossier + "/index.html";
+  }
+
+  function afficherBilan(conteneur, lignes, date) {
+    conteneur.innerHTML = "";
+    conteneur.appendChild(el("h3", "", date ? "Dernier diagnostic (" + new Date(date).toLocaleDateString("fr-FR") + ")" : "Ton bilan"));
+    var aReviser = [];
+    lignes.forEach(function (l) {
+      var r = l.total ? l.score / l.total : 0;
+      var cls = r >= SEUIL_OK ? "ok" : (r >= SEUIL_MOYEN ? "moyen" : "faible");
+      var statut = cls === "ok" ? "✅ Maîtrisée" : (cls === "moyen" ? "🟠 En cours d'acquisition" : "🔴 À réviser");
+      var b = el("div", "ligne-bilan " + cls);
+      b.appendChild(el("b", "", l.label));
+      b.appendChild(el("span", "", statut + " — " + l.score + " / " + l.total + " (" + Math.round(r * 100) + " %)"));
+      if (cls !== "ok") {
+        aReviser.push(l.label);
+        b.appendChild(document.createElement("br"));
+        var a = el("a", "", "Réviser ce cours →");
+        a.href = lienCours();
+        b.appendChild(a);
+      }
+      conteneur.appendChild(b);
+    });
+    conteneur.appendChild(el("p", "", aReviser.length
+      ? "À travailler en priorité : " + aReviser.join(" ; ") + "."
+      : "Bravo : toutes les séquences sont maîtrisées !"));
+    conteneur.hidden = false;
+  }
+
+  function afficherQuestions() {
+    var zone = $("questions");
+    zone.innerHTML = "";
+    seqs.forEach(function (s) {
+      zone.appendChild(el("div", "seq-titre", s.label));
+      s.questions.forEach(function (q, i) {
+        var card = el("div", "question-card");
+        var p = el("p");
+        if (q.html) p.innerHTML = propre(q.question); else p.textContent = (i + 1) + ". " + (q.question || "");
+        card.appendChild(p);
+        if (q.image && String(q.image).trim()) { var im = el("img"); im.src = q.image; im.alt = "Figure"; card.appendChild(im); }
+        var div = el("div", "choix");
+        (q.choix || []).forEach(function (c, k) {
+          var lab = el("label"), r = el("input");
+          r.type = "radio"; r.name = "q_" + q.uid; r.value = String(k);
+          lab.appendChild(r);
+          var sp = el("span");
+          if (q.html) sp.innerHTML = propre(c); else sp.textContent = c;
+          lab.appendChild(sp);
+          div.appendChild(lab);
+        });
+        card.appendChild(div);
+        zone.appendChild(card);
+      });
+    });
+    $("envoyer").disabled = false;
+  }
+
+  function envoyer() {
+    var manquantes = 0, lignes = [], res = {};
+    seqs.forEach(function (s) {
+      var score = 0, total = 0;
+      s.questions.forEach(function (q) {
+        var pts = q.points || 1, coche = document.querySelector("input[name='q_" + q.uid + "']:checked");
+        total += pts;
+        if (!coche) manquantes++;
+        else if (parseInt(coche.value, 10) === q.bonneReponse) score += pts;
+      });
+      lignes.push({ label: s.label, score: score, total: total });
+      res[s.cle] = { label: s.label, score: score, total: total };
+    });
+    if (manquantes && !confirm(manquantes + " question(s) sans réponse. Voir le bilan quand même ?")) return;
+
+    afficherBilan($("bilan"), lignes);
+    $("bilan").scrollIntoView({ behavior: "smooth", block: "start" });
+    db.ref("diagnostics/" + uid + "/" + MATIERE).set({ date: Date.now(), classe: classe, sequences: res })
+      .catch(function (e) {
+        console.error("Enregistrement du diagnostic :", e);
+        var n = el("p", "", "⚠ Ton bilan n'a pas pu être enregistré (il reste affiché ici).");
+        $("bilan").appendChild(n);
+      });
+  }
+
+  window.addEventListener("load", function () {
+    if (!window.firebase || !firebase.auth || !firebase.database) { $("info").textContent = "Service non disponible pour le moment."; return; }
+    db = firebase.database();
+    firebase.auth().onAuthStateChanged(function (user) {
+      if (!user) { location.href = "connexion.html"; return; }
+      uid = user.uid;
+      db.ref("eleves/" + uid).once("value").then(function (s) {
+        classe = s.exists() ? s.val().classe : null;
+        if (!classe) { $("info").textContent = "Ta classe n'est pas renseignée."; return null; }
+        $("titre").textContent = "Diagnostic " + MATIERE + " – " + classe;
+        return Promise.all([
+          db.ref("evaluations/epreuves/" + classe + "/" + MATIERE + "/diagnostic").once("value"),
+          db.ref("diagnostics/" + uid + "/" + MATIERE).once("value").catch(function () { return null; })
+        ]);
+      }).then(function (r) {
+        if (!r) return;
+        var data = r[0] && r[0].val();
+        if (!data) { $("info").textContent = "Aucun diagnostic disponible pour ta classe pour le moment."; return; }
+        seqs = Object.keys(data).map(function (id) {
+          var ep = data[id];
+          var qs = Object.keys(ep.questions || {}).map(function (k) { var q = ep.questions[k]; q.uid = id + "_" + k; return q; })
+            .filter(function (q) { return q.active !== false; });
+          return { cle: ep.sequenceCle || id, label: ep.sequence || ep.titre || id, questions: qs };
+        }).filter(function (s) { return s.questions.length; })
+          .sort(function (a, b) { return a.cle < b.cle ? -1 : (a.cle > b.cle ? 1 : 0); });
+        if (!seqs.length) { $("info").textContent = "Aucun diagnostic disponible pour ta classe pour le moment."; return; }
+
+        $("info").textContent = "Réponds sans chercher : ce test sert à savoir quoi réviser, il n'est pas noté. Tu peux le refaire quand tu veux.";
+        var dernier = r[1] && r[1].val && r[1].val();
+        if (dernier && dernier.sequences) {
+          afficherBilan($("dernier"), Object.keys(dernier.sequences).sort().map(function (k) { return dernier.sequences[k]; }), dernier.date);
+        }
+        afficherQuestions();
+      }).catch(function (e) {
+        console.error(e);
+        $("info").textContent = "Impossible de charger le diagnostic pour le moment.";
+      });
+    });
+  });
+  $("envoyer").addEventListener("click", envoyer);
+})();
+</script>
+</body>
+</html>

@@ -351,6 +351,7 @@
         <select id="select-type">
           <option value="officielle">Évaluation officielle</option>
           <option value="blanche">Évaluation blanche</option>
+          <option value="diagnostic">Diagnostic (test de positionnement)</option>
         </select>
 
         <label for="select-matiere">Matière :</label>
@@ -571,15 +572,47 @@ Points : 2</pre>
     let compteurCartesQuestions = 0;
 
     // ---------- Remplissage du sélecteur de séquence (générique, ajustable) ----------
-    (function remplirSequences() {
+    // Séquences du programme (clé + libellé), utilisées pour le type « Diagnostic ».
+    // Classe pilote : Tle AB. Les autres classes s'ajoutent de la même façon.
+    const SEQUENCES_DIAGNOSTIC = {
+      "Mathématiques|Tle AB": [
+        ["sa1_seq1", "SA 1 — Séquence 1 — Fonctions"],
+        ["sa1_seq2", "SA 1 — Séquence 2 — Fonctions polynômes, fonctions rationnelles"],
+        ["sa1_seq3", "SA 1 — Séquence 3 — Logarithme népérien et exponentielle"],
+        ["sa2_seq1", "SA 2 — Séquence 1 — Entiers naturels"],
+        ["sa2_seq2", "SA 2 — Séquence 2 — Équations, inéquations, systèmes"],
+        ["sa2_seq3", "SA 2 — Séquence 3 — Suites numériques"],
+        ["sa2_seq4", "SA 2 — Séquence 4 — Statistique"],
+        ["sa2_seq5", "SA 2 — Séquence 5 — Probabilités"]
+      ]
+    };
+
+    function majSequences() {
+      const ancienne = selectSequence.value;
+      const liste = selectType.value === "diagnostic" ? SEQUENCES_DIAGNOSTIC[selectMatiere.value + "|" + selectClasse.value] : null;
       selectSequence.innerHTML = '<option value="">-- Choisir --</option>';
-      for (let i = 1; i <= 25; i++) {
-        const opt = document.createElement("option");
-        opt.value = "Séquence " + i;
-        opt.textContent = "Séquence " + i;
-        selectSequence.appendChild(opt);
+      if (liste) {
+        liste.forEach(function(s) {
+          const opt = document.createElement("option");
+          opt.value = s[1];
+          opt.dataset.cle = s[0];
+          opt.textContent = s[1];
+          selectSequence.appendChild(opt);
+        });
+      } else {
+        for (let i = 1; i <= 25; i++) {
+          const opt = document.createElement("option");
+          opt.value = "Séquence " + i;
+          opt.textContent = "Séquence " + i;
+          selectSequence.appendChild(opt);
+        }
       }
-    })();
+      selectSequence.value = ancienne;
+    }
+    majSequences();
+    selectType.addEventListener("change", majSequences);
+    selectMatiere.addEventListener("change", majSequences);
+    selectClasse.addEventListener("change", majSequences);
 
     selectTitre.addEventListener("change", function() {
       inputTitreAutre.style.display = selectTitre.value === "__autre__" ? "block" : "none";
@@ -1109,6 +1142,8 @@ Points : 2</pre>
 
       const titre = selectTitre.value === "__autre__" ? inputTitreAutre.value.trim() : selectTitre.value;
       const sequence = selectSequence.value;
+      const optSeq = selectSequence.options[selectSequence.selectedIndex];
+      const sequenceCle = (type === "diagnostic" && optSeq && optSeq.dataset.cle) ? optSeq.dataset.cle : "";
 
       messageEditeur.textContent = "";
       messageEditeur.classList.remove("success", "error");
@@ -1157,6 +1192,7 @@ Points : 2</pre>
         const epreuveDoc = {
           titre: titre,
           sequence: sequence,
+          sequenceCle: sequenceCle,
           partie: (rowPartie.hidden ? "" : selectPartie.value),
           classe: classe,
           matiere: matiere,
@@ -1209,6 +1245,7 @@ Points : 2</pre>
       const epreuveData = {
         titre: titre,
         sequence: sequence,
+          sequenceCle: sequenceCle,
         partie: (rowPartie.hidden ? "" : selectPartie.value),
         classe: classe,
         matiere: matiere,
@@ -2138,7 +2175,7 @@ Points : 2</pre>
       const entete = document.createElement("div");
       entete.style.cssText = "background:#2c3e8c;color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;";
       const titreFenetre = document.createElement("strong");
-      titreFenetre.textContent = "Aperçu élève — " + (type === "blanche" ? "Évaluation Blanche" : "Évaluation Officielle");
+      titreFenetre.textContent = "Aperçu élève — " + (type === "blanche" ? "Évaluation Blanche" : (type === "diagnostic" ? "Diagnostic" : "Évaluation Officielle"));
       const btnFermer = document.createElement("button");
       btnFermer.type = "button";
       btnFermer.textContent = "✕ Fermer";
