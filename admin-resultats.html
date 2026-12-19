@@ -163,7 +163,17 @@
       .row { flex-direction: column; align-items: stretch; }
       input[type="text"] { min-width: 0; width: 100%; }
     }
-  </style>
+  
+    .tableau-large { overflow-x: auto; }
+    .diag-seq { margin: 10px 0; }
+    .diag-seq b { display: block; color: var(--indigo); }
+    .diag-seq span { font-size: 13px; color: var(--muted); }
+    .diag-barre { height: 10px; background: #e3e7f5; border-radius: 6px; margin-top: 4px; overflow: hidden; }
+    .diag-barre i { display: block; height: 100%; border-radius: 6px; }
+    .puce { display: inline-block; margin: 2px 4px 2px 0; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: bold; color: #fff; }
+    .puce.ok { background: var(--success); } .puce.moyen { background: var(--amber); } .puce.faible { background: var(--error); }
+    .non-passe { color: var(--gris); font-style: italic; }
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap">
@@ -264,6 +274,23 @@
       <p id="message-aucun-resultat" class="message" style="display: none;">Aucun résultat trouvé.</p>
     </section>
 
+    <section class="card" id="card-diagnostics" style="display: none;">
+      <h2>Diagnostics (Mathématiques)</h2>
+      <p>Test de positionnement : séquences à reprendre en priorité, et élèves qui ne l'ont pas encore passé.</p>
+      <div class="row">
+        <label for="diag-classe">Classe :</label>
+        <select id="diag-classe"></select>
+      </div>
+      <p id="diag-message" class="message"></p>
+      <div id="diag-resume"></div>
+      <div class="tableau-large">
+        <table id="table-diag">
+          <thead><tr><th>Élève</th><th>Date</th><th>Bilan par séquence</th></tr></thead>
+          <tbody id="diag-corps"></tbody>
+        </table>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -321,6 +348,7 @@
           messageAdminCheck.textContent = "Administrateur reconnu : " + (adminData.email || adminData.nom || adminUid);
 
           cardResultats.style.display = "block";
+          document.getElementById("card-diagnostics").style.display = "block";
           chargerDonnees();
         });
     }
@@ -409,6 +437,7 @@
 
           loaderTable.style.display = "none";
           afficherTableau(tousLesResultats);
+          chargerDiagnostics();
         })
         .catch(function(erreur) {
           console.error("Erreur chargement résultats :", erreur);
@@ -506,6 +535,109 @@
       }
 
       afficherTableau(resultat);
+    }
+
+    // ---------- Diagnostics (test de positionnement) ----------
+    const MATIERE_DIAG = "Mathématiques";
+    const diagClasse = document.getElementById("diag-classe");
+    const diagResume = document.getElementById("diag-resume");
+    const diagCorps = document.getElementById("diag-corps");
+    const diagMessage = document.getElementById("diag-message");
+    let diagnosticsBrut = {};
+
+    Array.from(selectClasse.options).forEach(function(o) {
+      if (o.value) { diagClasse.add(new Option(o.text, o.value)); }
+    });
+    diagClasse.value = "Tle AB";
+    diagClasse.addEventListener("change", afficherDiagnostics);
+
+    function normClasse(c) { return String(c || "").replace(/[\s-]+/g, "").toLowerCase(); }
+    function statutDiag(score, total) {
+      const r = total ? score / total : 0;
+      return r >= 0.7 ? "ok" : (r >= 0.4 ? "moyen" : "faible");
+    }
+    function ajouterTexte(parent, tag, texte, classe) {
+      const e = document.createElement(tag);
+      if (classe) { e.className = classe; }
+      e.textContent = texte;
+      parent.appendChild(e);
+      return e;
+    }
+
+    function chargerDiagnostics() {
+      db.ref("diagnostics").once("value")
+        .then(function(snap) {
+          diagnosticsBrut = (snap && snap.val()) || {};
+          afficherDiagnostics();
+        })
+        .catch(function(e) {
+          console.error("Diagnostics :", e);
+          diagMessage.textContent = "Impossible de charger les diagnostics (vérifie que la règle « diagnostics » est publiée dans Firebase).";
+          diagMessage.className = "message error";
+        });
+    }
+
+    function afficherDiagnostics() {
+      const cible = normClasse(diagClasse.value);
+      const eleves = Object.keys(mapEleves).map(function(k) { return mapEleves[k]; })
+        .filter(function(e) { return normClasse(e.classe) === cible; });
+      const lignes = eleves.map(function(e) { return { e: e, d: (diagnosticsBrut[e.uid] || {})[MATIERE_DIAG] || null }; });
+      const passes = lignes.filter(function(l) { return l.d && l.d.sequences; });
+
+      diagMessage.className = "message";
+      diagMessage.textContent = eleves.length + " élève(s) dans la classe — " + passes.length + " ont passé le diagnostic.";
+      diagResume.innerHTML = "";
+      diagCorps.innerHTML = "";
+
+      // Résumé par séquence : les plus faibles d'abord
+      const parSeq = {};
+      passes.forEach(function(l) {
+        Object.keys(l.d.sequences).forEach(function(cle) {
+          const q = l.d.sequences[cle];
+          const o = parSeq[cle] || (parSeq[cle] = { label: q.label || cle, n: 0, somme: 0, faible: 0, moyen: 0, ok: 0 });
+          o.n++;
+          o.somme += q.total ? q.score / q.total : 0;
+          o[statutDiag(q.score, q.total)]++;
+        });
+      });
+      Object.keys(parSeq).map(function(c) { return parSeq[c]; })
+        .sort(function(a, b) { return (a.somme / a.n) - (b.somme / b.n); })
+        .forEach(function(o) {
+          const moy = Math.round(100 * o.somme / o.n);
+          const bloc = document.createElement("div");
+          bloc.className = "diag-seq";
+          ajouterTexte(bloc, "b", o.label);
+          ajouterTexte(bloc, "span", "moyenne " + moy + " % · " + o.n + " élève(s) · 🔴 " + o.faible + " · 🟠 " + o.moyen + " · ✅ " + o.ok);
+          const barre = document.createElement("div"); barre.className = "diag-barre";
+          const rempli = document.createElement("i");
+          rempli.style.width = moy + "%";
+          rempli.style.background = moy >= 70 ? "var(--success)" : (moy >= 40 ? "var(--amber)" : "var(--error)");
+          barre.appendChild(rempli); bloc.appendChild(barre);
+          diagResume.appendChild(bloc);
+        });
+
+      // Tableau par élève : ceux qui ont passé d'abord, les autres ensuite
+      lignes.sort(function(a, b) {
+        return ((b.d && b.d.date) || 0) - ((a.d && a.d.date) || 0) || (a.e.nom || "").localeCompare(b.e.nom || "");
+      });
+      lignes.forEach(function(l) {
+        const tr = document.createElement("tr");
+        ajouterTexte(tr, "td", ((l.e.prenom || "") + " " + (l.e.nom || "")).trim() || "–");
+        if (l.d && l.d.sequences) {
+          ajouterTexte(tr, "td", l.d.date ? new Date(l.d.date).toLocaleDateString("fr-FR") : "–");
+          const td = document.createElement("td");
+          Object.keys(l.d.sequences).sort().forEach(function(cle) {
+            const q = l.d.sequences[cle];
+            const p = ajouterTexte(td, "span", cle.replace("sa", "SA").replace("_seq", " S"), "puce " + statutDiag(q.score, q.total));
+            p.title = (q.label || cle) + " : " + q.score + "/" + q.total;
+          });
+          tr.appendChild(td);
+        } else {
+          ajouterTexte(tr, "td", "–");
+          ajouterTexte(tr, "td", "Pas encore passé", "non-passe");
+        }
+        diagCorps.appendChild(tr);
+      });
     }
 
     lienDeconnexion.addEventListener("click", function(e) {

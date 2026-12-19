@@ -39,6 +39,8 @@
 .jauge{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
 .jauge div{height:100%;width:0;background:var(--amber);border-radius:999px;transition:width .7s ease}
 .vide .btn{margin-top:14px}
+  .badge-diag{display:inline-block;padding:1px 9px;border-radius:999px;color:#fff;font-size:.78rem;font-weight:800}
+  .badge-diag.ok{background:#2E7D32}.badge-diag.moyen{background:#C77700}.badge-diag.faible{background:#B3261E}
 </style>
 </head>
 
@@ -74,6 +76,7 @@
       <button type="button" data-filtre="tous" aria-pressed="true">Tous</button>
       <button type="button" data-filtre="blanche" aria-pressed="false">Blanches</button>
       <button type="button" data-filtre="officielle" aria-pressed="false">Officielles</button>
+      <button type="button" data-filtre="diagnostic" aria-pressed="false">Diagnostic</button>
     </div>
   </section>
 
@@ -105,6 +108,7 @@
   var tous = [];
   var filtre = "tous";
   var enErreur = [];
+  var diagnostics = [];
 
   btnDeconnexion.addEventListener("click", function (e) {
     e.preventDefault();
@@ -163,9 +167,17 @@
   function charger() {
     Promise.all([
       lire("evaluations_blanches/resultats/", "blanche", "évaluations blanches"),
-      lire("evaluations/resultats/", "officielle", "évaluations officielles")
+      lire("evaluations/resultats/", "officielle", "évaluations officielles"),
+      firebase.database().ref("diagnostics/" + userActuel.uid).once("value").then(function (snap) {
+        var liste = [], data = (snap && snap.val()) || {};
+        Object.keys(data).forEach(function (m) {
+          if (data[m] && data[m].sequences) { liste.push({ matiere: m, date: data[m].date, sequences: data[m].sequences }); }
+        });
+        return liste;
+      }).catch(function (e) { console.error("Diagnostics :", e); return []; })
     ]).then(function (r) {
       tous = r[0].concat(r[1]);
+      diagnostics = r[2];
       afficher();
     });
   }
@@ -185,7 +197,15 @@
   function getTotal(r) {
     return typeof r.totalPoints === "number" ? r.totalPoints : (typeof r.maxScore === "number" ? r.maxScore : null);
   }
-  function matiereDe(r) { return (r.matiere && String(r.matiere).trim()) || MATIERE_PAR_DEFAUT; }
+  function cleMat(t) { return String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, ""); }
+  function matiereDe(r) {
+    var brut = (r.matiere && String(r.matiere).trim()) || "";
+    if (!brut) { return MATIERE_PAR_DEFAUT; }
+    var k = cleMat(brut);
+    if (k === "maths") { return "Mathématiques"; }
+    for (var i = 0; i < MATIERES.length; i++) { if (cleMat(MATIERES[i].nom) === k) { return MATIERES[i].nom; } }
+    return brut;
+  }
   function nomPartie(id) {
     if (id === "lecture") { return "Lecture"; }
     if (id === "communication-ecrite") { return "Communication écrite"; }
@@ -204,8 +224,9 @@
     }
 
     var visibles = tous.filter(function (r) { return filtre === "tous" || r.type === filtre; });
+    var diagVisibles = (filtre === "tous" || filtre === "diagnostic") ? diagnostics : [];
 
-    if (!visibles.length) {
+    if (!visibles.length && !diagVisibles.length) {
       var c = document.createElement("section");
       c.className = "carte vide";
       var p = document.createElement("p");
@@ -316,6 +337,54 @@
 
       conteneur.appendChild(carte);
     });
+
+    diagVisibles.forEach(afficherDiagnostic);
+  }
+
+  // Carte « Diagnostic » d'une matière : un bilan par séquence
+  function afficherDiagnostic(dg) {
+    var nom = matiereDe({ matiere: dg.matiere });
+    var info = infoMatiere(nom);
+    var carte = document.createElement("section");
+    carte.className = "carte";
+    carte.style.setProperty("--c", info.couleur);
+
+    var cles = Object.keys(dg.sequences).sort();
+    var statut = function (q) { var r = q.total ? q.score / q.total : 0; return r >= 0.7 ? "ok" : (r >= 0.4 ? "moyen" : "faible"); };
+    var aReviser = cles.filter(function (c) { return statut(dg.sequences[c]) !== "ok"; }).length;
+
+    var entete = document.createElement("div"); entete.className = "m-entete";
+    var tuile = document.createElement("span"); tuile.className = "m-tuile"; tuile.textContent = info.court; tuile.setAttribute("aria-hidden", "true");
+    var bloc = document.createElement("div");
+    var h2 = document.createElement("h2"); h2.textContent = "Diagnostic — " + nom;
+    var meta = document.createElement("div"); meta.className = "m-meta";
+    meta.textContent = (dg.date ? "Passé le " + new Date(dg.date).toLocaleDateString("fr-FR") + " · " : "") +
+      (aReviser ? aReviser + " séquence" + (aReviser > 1 ? "s" : "") + " à travailler" : "tout est maîtrisé");
+    bloc.appendChild(h2); bloc.appendChild(meta); entete.appendChild(tuile); entete.appendChild(bloc); carte.appendChild(entete);
+
+    cles.forEach(function (c) {
+      var q = dg.sequences[c], st = statut(q);
+      var ligne = document.createElement("div"); ligne.className = "ligne";
+      var haut = document.createElement("div"); haut.className = "haut";
+      var t = document.createElement("span"); t.className = "titre"; t.textContent = q.label || c;
+      var sc = document.createElement("span"); sc.className = "score"; sc.textContent = q.score + " / " + q.total;
+      haut.appendChild(t); haut.appendChild(sc);
+      var bas = document.createElement("div"); bas.className = "bas";
+      var b = document.createElement("span"); b.className = "badge-diag " + st;
+      b.textContent = st === "ok" ? "Maîtrisée" : (st === "moyen" ? "En cours d’acquisition" : "À réviser");
+      bas.appendChild(b);
+      ligne.appendChild(haut); ligne.appendChild(bas);
+      var jauge = document.createElement("div"); jauge.className = "jauge";
+      var rempli = document.createElement("div"); jauge.appendChild(rempli); ligne.appendChild(jauge);
+      var pc = q.total ? Math.max(0, Math.min(100, Math.round(q.score * 100 / q.total))) : 0;
+      setTimeout(function () { rempli.style.width = pc + "%"; }, 80);
+      carte.appendChild(ligne);
+    });
+
+    var a = document.createElement("a");
+    a.href = "diagnostic.html?matiere=" + encodeURIComponent(nom); a.className = "btn"; a.textContent = "Refaire le diagnostic";
+    carte.appendChild(a);
+    conteneur.appendChild(carte);
   }
 </script>
 
