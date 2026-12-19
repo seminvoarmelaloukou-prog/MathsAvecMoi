@@ -31,6 +31,12 @@
 .ligne-bilan.ok{border-left-color:#27ae60}.ligne-bilan.moyen{border-left-color:#f39c12}.ligne-bilan.faible{border-left-color:#c0392b}
 .ligne-bilan b{display:block;margin-bottom:4px}
 .ligne-bilan a{display:inline-block;margin-top:6px;font-weight:700}
+.progression{height:10px;background:var(--line);border-radius:6px;margin-top:12px;overflow:hidden}
+.progression-rempli{height:100%;width:0;background:var(--ink);transition:width .4s}
+.resume-seq{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border:2px solid var(--line);border-left-width:8px;border-radius:8px;margin:8px 0;background:var(--card);font-weight:600}
+.resume-seq.ok{border-left-color:#27ae60}.resume-seq.moyen{border-left-color:#f39c12}.resume-seq.faible{border-left-color:#c0392b}
+.resume-seq.verrou{border-style:dashed;color:var(--muted);opacity:.85}
+.resume-seq b{white-space:nowrap;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -54,11 +60,10 @@
   <section class="carte hero">
     <h2 id="titre">Diagnostic</h2>
     <p id="info">Chargement…</p>
+    <div class="progression" id="progression" hidden><div class="progression-rempli" id="progression-rempli"></div></div>
   </section>
-
-  <section id="dernier" class="carte" hidden></section>
+  <section id="message-etape" class="carte" hidden></section>
   <div id="questions"></div>
-  <div class="actions"><button id="envoyer" class="btn" disabled>Voir mon bilan</button></div>
   <section id="bilan" class="carte" hidden></section>
   <div class="actions"><a href="profil.html" class="btn sec">← Retour à mon profil</a></div>
 </main>
@@ -141,78 +146,113 @@
     });
   }
 
-  function afficherQuestions() {
-    var zone = $("questions");
-    zone.innerHTML = "";
-    seqs.forEach(function (s) {
-      zone.appendChild(el("div", "seq-titre", s.label));
-      s.questions.forEach(function (q, i) {
-        var card = el("div", "question-card");
-        var p = el("p");
-        if (q.html) p.innerHTML = propre(q.question); else p.textContent = (i + 1) + ". " + (q.question || "");
-        card.appendChild(p);
-        if (q.image && String(q.image).trim()) { var im = el("img"); im.src = q.image; im.alt = "Figure"; card.appendChild(im); }
-        var div = el("div", "choix");
-        (q.choix || []).forEach(function (c, k) {
-          var lab = el("label"), r = el("input");
-          r.type = "radio"; r.name = "q_" + q.uid; r.value = String(k);
-          lab.appendChild(r);
-          var sp = el("span");
-          if (q.html) sp.innerHTML = propre(c); else sp.textContent = c;
-          lab.appendChild(sp);
-          div.appendChild(lab);
-        });
-        card.appendChild(div);
-        zone.appendChild(card);
+  var termines = {};
+  var TXT = { ok: "✅ Maîtrisée", moyen: "🟠 En cours d'acquisition", faible: "🔴 À réviser" };
+  function statut(s, t) { var r = t ? s / t : 0; return r >= SEUIL_OK ? "ok" : (r >= SEUIL_MOYEN ? "moyen" : "faible"); }
+
+  function carteQuestions(s) {
+    var bloc = el("div");
+    bloc.appendChild(el("div", "seq-titre", s.label));
+    s.questions.forEach(function (q, i) {
+      var card = el("div", "question-card");
+      var p = el("p");
+      if (q.html) p.innerHTML = propre(q.question); else p.textContent = (i + 1) + ". " + (q.question || "");
+      card.appendChild(p);
+      if (q.image && String(q.image).trim()) { var im = el("img"); im.src = q.image; im.alt = "Figure"; card.appendChild(im); }
+      var div = el("div", "choix");
+      (q.choix || []).forEach(function (c, k) {
+        var lab = el("label"), r = el("input");
+        r.type = "radio"; r.name = "q_" + q.uid; r.value = String(k);
+        lab.appendChild(r);
+        var sp = el("span");
+        if (q.html) sp.innerHTML = propre(c); else sp.textContent = c;
+        lab.appendChild(sp);
+        div.appendChild(lab);
       });
+      card.appendChild(div);
+      bloc.appendChild(card);
     });
-    $("envoyer").disabled = false;
+    return bloc;
   }
 
-  // Points du diagnostic : une seule fois par séquence (taux réglé par l'administrateur, 1 par défaut)
-  function crediterDiagnostic(res) {
+  // Une seule séquence ouverte à la fois : la suivante se débloque quand on valide la précédente
+  function rendre(message) {
+    var zone = $("questions"); zone.innerHTML = "";
+    var etape = -1;
+    for (var i = 0; i < seqs.length; i++) { if (!termines[seqs[i].cle]) { etape = i; break; } }
+    var faites = seqs.filter(function (s) { return termines[s.cle]; }).length;
+    $("progression").hidden = false;
+    $("progression-rempli").style.width = Math.round(100 * faites / seqs.length) + "%";
+    $("info").textContent = etape === -1 ? "Diagnostic terminé : voici ton bilan complet."
+      : "Séquence " + (etape + 1) + " sur " + seqs.length + ". Réponds sans chercher : ce test n'est pas noté. La séquence suivante s'ouvre quand tu valides celle-ci.";
+    var m = $("message-etape"); m.textContent = message || ""; m.hidden = !message;
+    $("bilan").hidden = true;
+
+    seqs.forEach(function (s, i) {
+      if (termines[s.cle]) {
+        var t = termines[s.cle], st = statut(t.score, t.total);
+        var l = el("div", "resume-seq " + st);
+        l.appendChild(el("span", "", s.label));
+        l.appendChild(el("b", "", TXT[st] + " · " + t.score + "/" + t.total));
+        zone.appendChild(l);
+      } else if (i === etape) {
+        zone.appendChild(carteQuestions(s));
+        var act = el("div", "actions");
+        var b = el("button", "btn", i === seqs.length - 1 ? "Valider et voir mon bilan" : "Valider cette séquence");
+        b.type = "button";
+        b.addEventListener("click", function () { valider(s, b); });
+        act.appendChild(b); zone.appendChild(act);
+      } else {
+        zone.appendChild(el("div", "resume-seq verrou", "🔒 " + s.label + " — s'ouvre après la séquence précédente"));
+      }
+    });
+
+    if (etape === -1) {
+      afficherBilan($("bilan"), seqs.map(function (s) { return { label: s.label, score: termines[s.cle].score, total: termines[s.cle].total }; }));
+      var r = el("button", "btn sec", "Refaire le diagnostic");
+      r.type = "button";
+      r.addEventListener("click", function () {
+        termines = {};
+        rendre("Nouvelle tentative : tes résultats seront remplacés séquence après séquence.");
+        window.scrollTo(0, 0);
+      });
+      $("bilan").appendChild(r);
+    }
+  }
+
+  // Points : une seule fois par séquence, au taux réglé par l'administrateur (1 par défaut)
+  function crediterSequence(cle, score) {
     return db.ref("evaluations/config/points_diagnostic").once("value").then(function (sn) {
-      var taux = typeof sn.val() === "number" ? sn.val() : 1, total = 0;
-      if (taux <= 0) { return 0; }
-      return Object.keys(res).reduce(function (chaine, cle) {
-        return chaine.then(function () {
-          var gain = Math.min(100, res[cle].score * taux);
-          if (gain <= 0) { return null; }
-          return db.ref("eleves/" + uid + "/evalsCredites/diag_" + cle).transaction(function (a) { return a === null ? true : undefined; })
-            .then(function (r) {
-              if (!r.committed) { return null; }
-              return db.ref("eleves/" + uid + "/points").transaction(function (p) { return (Number(p) || 0) + gain; })
-                .then(function () { total += gain; });
-            });
+      var taux = typeof sn.val() === "number" ? sn.val() : 1, gain = Math.min(100, score * taux);
+      if (gain <= 0) { return 0; }
+      return db.ref("eleves/" + uid + "/evalsCredites/diag_" + cle).transaction(function (a) { return a === null ? true : undefined; })
+        .then(function (r) {
+          if (!r.committed) { return 0; }
+          return db.ref("eleves/" + uid + "/points").transaction(function (p) { return (Number(p) || 0) + gain; }).then(function () { return gain; });
         });
-      }, Promise.resolve()).then(function () { return total; });
     }).catch(function (e) { console.error("Points du diagnostic :", e); return 0; });
   }
 
-  function envoyer() {
-    var manquantes = 0, lignes = [], res = {};
-    seqs.forEach(function (s) {
-      var score = 0, total = 0;
-      s.questions.forEach(function (q) {
-        var pts = q.points || 1, coche = document.querySelector("input[name='q_" + q.uid + "']:checked");
-        total += pts;
-        if (!coche) manquantes++;
-        else if (parseInt(coche.value, 10) === q.bonneReponse) score += pts;
-      });
-      lignes.push({ label: s.label, score: score, total: total });
-      res[s.cle] = { label: s.label, score: score, total: total };
+  function valider(s, bouton) {
+    var score = 0, total = 0, manquantes = 0;
+    s.questions.forEach(function (q) {
+      var pts = q.points || 1, coche = document.querySelector("input[name='q_" + q.uid + "']:checked");
+      total += pts;
+      if (!coche) { manquantes++; } else if (parseInt(coche.value, 10) === q.bonneReponse) { score += pts; }
     });
-    if (manquantes && !confirm(manquantes + " question(s) sans réponse. Voir le bilan quand même ?")) return;
-
-    afficherBilan($("bilan"), lignes);
-    $("bilan").scrollIntoView({ behavior: "smooth", block: "start" });
-    db.ref("diagnostics/" + uid + "/" + MATIERE).set({ date: Date.now(), classe: classe, sequences: res })
-      .then(function () { return crediterDiagnostic(res); })
-      .then(function (g) { if (g) { $("bilan").appendChild(el("p", "", "+" + g + " points ajoutés à ton carnet.")); } })
-      .catch(function (e) {
-        console.error("Enregistrement du diagnostic :", e);
-        var n = el("p", "", "⚠ Ton bilan n'a pas pu être enregistré (il reste affiché ici).");
-        $("bilan").appendChild(n);
+    if (manquantes && !confirm(manquantes + " question(s) sans réponse. Valider quand même cette séquence ?")) { return; }
+    bouton.disabled = true;
+    var maj = { date: Date.now(), classe: classe };
+    maj["sequences/" + s.cle] = { label: s.label, score: score, total: total };
+    var echec = false;
+    db.ref("diagnostics/" + uid + "/" + MATIERE).update(maj)
+      .catch(function (e) { console.error("Enregistrement du diagnostic :", e); echec = true; })
+      .then(function () { return echec ? 0 : crediterSequence(s.cle, score); })
+      .then(function (g) {
+        termines[s.cle] = { label: s.label, score: score, total: total };
+        rendre(("Séquence validée : " + score + "/" + total + ". " + (g ? "+" + g + " points ajoutés à ton carnet. " : "") +
+          (echec ? "⚠ Ce résultat n'a pas pu être enregistré." : "")).trim());
+        window.scrollTo(0, 0);
       });
   }
 
@@ -221,12 +261,12 @@
     db = firebase.database();
     firebase.auth().onAuthStateChanged(function (user) {
       if (!user) { location.href = "connexion.html"; return; }
+      if (uid) { return; }
       uid = user.uid;
       db.ref("eleves/" + uid).once("value").then(function (s) {
         classe = s.exists() ? s.val().classe : null;
         if (!classe) { $("info").textContent = "Ta classe n'est pas renseignée."; return null; }
         $("titre").textContent = "Diagnostic " + MATIERE + " – " + classe;
-        // Écritures possibles de la classe (« Tle AB », « Tle A-B »…) : on essaie chacune
         var candidats = [classe, classe.replace(/^(2nde|1re|Tle)([A-Z]+)$/, "$1 $2"), classe.replace(/-/g, ""), classe.replace(/[\s-]+/g, ""), classe.replace(/-/g, " ")]
           .filter(function (c, i, a) { return a.indexOf(c) === i; });
         var trouver = function (i) {
@@ -243,7 +283,7 @@
         if (!r) return;
         if (r[2] && r[2].val() === false) { $("info").textContent = "Le diagnostic est fermé pour le moment."; return; }
         var data = r[0] && r[0].val();
-        if (!data) { $("info").textContent = "Aucun diagnostic disponible pour « " + classe + " » en " + MATIERE + " pour le moment."; details(classe, data); return; }
+        if (!data) { $("info").textContent = "Aucun diagnostic disponible pour « " + classe + " » en " + MATIERE + " pour le moment."; details(classe, null); return; }
         seqs = Object.keys(data).map(function (id) {
           var ep = data[id];
           var qs = Object.keys(ep.questions || {}).map(function (k) { var q = ep.questions[k]; q.uid = id + "_" + k; return q; })
@@ -252,20 +292,17 @@
         }).filter(function (s) { return s.questions.length; })
           .sort(function (a, b) { return a.cle < b.cle ? -1 : (a.cle > b.cle ? 1 : 0); });
         if (!seqs.length) { $("info").textContent = "Aucun diagnostic disponible pour « " + classe + " » en " + MATIERE + " pour le moment."; details(classe, data); return; }
-
-        $("info").textContent = "Réponds sans chercher : ce test sert à savoir quoi réviser, il n'est pas noté. Tu peux le refaire quand tu veux.";
-        var dernier = r[1] && r[1].val && r[1].val();
-        if (dernier && dernier.sequences) {
-          afficherBilan($("dernier"), Object.keys(dernier.sequences).sort().map(function (k) { return dernier.sequences[k]; }), dernier.date);
+        var sauve = r[1] && r[1].val && r[1].val();
+        if (sauve && sauve.sequences) {
+          seqs.forEach(function (s) { var t = sauve.sequences[s.cle]; if (t && typeof t.score === "number") { termines[s.cle] = t; } });
         }
-        afficherQuestions();
+        rendre();
       }).catch(function (e) {
         console.error(e);
         $("info").textContent = "Impossible de charger le diagnostic pour le moment.";
       });
     });
   });
-  $("envoyer").addEventListener("click", envoyer);
 })();
 </script>
 </body>

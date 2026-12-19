@@ -96,7 +96,15 @@
     .loader{width:38px;height:38px;margin:14px 0;border:4px solid var(--line);border-top-color:var(--amber);border-radius:50%;animation:tourner .8s linear infinite}
     @keyframes tourner{to{transform:rotate(360deg)}}
 
-  </style>
+      button.tuile{font:inherit;text-align:left;cursor:pointer}
+    .voile{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.5);display:flex;align-items:flex-end;justify-content:center}
+    .feuille{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border:2px solid var(--ink);border-bottom:0;border-radius:16px 16px 0 0;padding:16px 18px 24px}
+    .feuille-entete{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+    .feuille-entete h2{font-size:1.2rem;font-weight:800;color:var(--ink)}
+    .fermer{min-width:44px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:transparent;font-size:1.1rem;cursor:pointer;color:var(--text)}
+    .feuille-corps{display:flex;flex-direction:column;gap:12px}
+    .feuille-corps .zone{display:flex;flex-direction:column;gap:6px}
+</style>
   <script src="campus-menu.js" defer></script>
   <script src="programme.js"></script>
 </head>
@@ -116,6 +124,7 @@
       <p class="salut" id="salutation">Mon profil</p>
       <span class="badge-classe" id="badge-classe"></span>
       <div class="stats-grid" id="stats-grid"></div>
+      <p class="error" id="avis-serie" style="grid-column:1 / -1" hidden></p>
     </section>
 
     <div id="espace" hidden>
@@ -124,19 +133,28 @@
         <a class="tuile vedette" href="tuteur.html" style="--c:#f39c12"><span class="ico">🤖</span>Nora, tuteur IA<small>Pose tes questions</small></a>
         <a class="tuile" href="diagnostic.html" style="--c:#C0392B"><span class="ico">🎯</span>Diagnostic<small>Que réviser ?</small></a>
         <a class="tuile" href="matieres.html" style="--c:#2c3e8c"><span class="ico">📚</span>Matières<small>Tes cours</small></a>
+        <button type="button" class="tuile" data-feuille="eval" style="--c:#7A3E9D"><span class="ico">📝</span>Évaluations<small>Blanche et officielle</small></button>
+        <button type="button" class="tuile" data-feuille="devoirs" style="--c:#B45309"><span class="ico">📄</span>Devoirs<small>À rendre</small></button>
+        <a class="tuile" href="mes-resultats.html" style="--c:#0F766E"><span class="ico">📊</span>Mes résultats<small>Tes notes</small></a>
         <a class="tuile" href="direct.html" style="--c:#C2410C"><span class="ico">📹</span>Cours en direct<small>En visio</small></a>
         <a class="tuile" href="emploi-eleve.html" style="--c:#1F7A8C"><span class="ico">🗓️</span>Emploi du temps<small>Ta semaine</small></a>
         <a class="tuile" href="echanges.html" style="--c:#7A3E9D"><span class="ico">💬</span>Échanges<small>Tes questions</small></a>
-        <a class="tuile" href="bulletin.html" style="--c:#2E7D32"><span class="ico">📄</span>Mon bulletin<small>Tes notes</small></a>
+        <a class="tuile" href="bulletin.html" style="--c:#2E7D32"><span class="ico">🧾</span>Mon bulletin<small>Ta moyenne</small></a>
+        <button type="button" class="tuile" data-feuille="infos" style="--c:#46547A"><span class="ico">👤</span>Mes informations<small>Ton compte</small></button>
         <a class="tuile" href="index.html" style="--c:#46547A"><span class="ico">🏠</span>Accueil<small>Campus Flex</small></a>
       </nav>
     </div>
 
-    <details class="bloc" id="card-evaluations" hidden>
-      <summary>Évaluations et devoirs</summary>
-      <div class="contenu">
-        <label for="selectMatiereEval">Choisir la matière</label>
-        <select id="selectMatiereEval">
+    <div class="voile" id="voile" hidden>
+      <div class="feuille" role="dialog" aria-modal="true" aria-labelledby="feuille-titre">
+        <div class="feuille-entete">
+          <h2 id="feuille-titre">Évaluations</h2>
+          <button type="button" class="fermer" id="fermer-feuille" aria-label="Fermer">✕</button>
+        </div>
+        <div class="feuille-corps">
+          <div id="zone-matiere" class="zone">
+            <label for="selectMatiereEval">Choisir la matière</label>
+            <select id="selectMatiereEval">
           <option value="maths">Mathématiques</option>
           <option value="francais">Français</option>
           <option value="anglais">Anglais</option>
@@ -148,17 +166,15 @@
           <option value="philosophie">Philosophie</option>
           <option value="eps">EPS</option>
         </select>
-        <a href="#" id="btn-evaluation-blanche" class="btn-eval secondaire">Évaluation blanche</a>
-        <a href="#" class="btn-eval" id="btn-evaluation-officielle" style="display: none;">Évaluation</a>
-        <a href="#" id="btn-devoirs" class="btn-eval secondaire">Devoirs</a>
-        <p id="message-evaluation" class="message-eval"></p>
+          </div>
+          <a href="#" id="btn-evaluation-blanche" class="btn-eval secondaire">Évaluation blanche</a>
+          <a href="#" class="btn-eval" id="btn-evaluation-officielle" hidden>Évaluation officielle</a>
+          <a href="#" id="btn-devoirs" class="btn-eval" hidden>Voir les devoirs</a>
+          <p id="message-evaluation" class="message-eval"></p>
+          <div id="feuille-infos" hidden><div class="info-grid" id="info-grid"></div></div>
+        </div>
       </div>
-    </details>
-
-    <details class="bloc" id="card-infos" hidden>
-      <summary>Mes informations</summary>
-      <div class="contenu"><div class="info-grid" id="info-grid"></div></div>
-    </details>
+    </div>
 
     <button type="button" class="btn-sortie" id="lien-deconnexion">Se déconnecter</button>
   </main>
@@ -235,9 +251,35 @@
       });
     }
 
-    function afficherProfil(eleve) {
+    // Série : un jour compte dès que l'élève ouvre son profil (sa page d'entrée)
+    function dateLocale(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function majSerie(eleve, uid) {
+      const aujourdhui = dateLocale(new Date());
+      if (eleve.derniereActivite === aujourdhui) { return Promise.resolve(); }
+      const hier = new Date(); hier.setDate(hier.getDate() - 1);
+      const ancienne = Number(eleve.streak || 0), ancienneMeilleure = Number(eleve.bestStreak || 0);
+      const serie = (eleve.derniereActivite === dateLocale(hier)) ? ancienne + 1 : 1;
+      // Les règles Firebase limitent la hausse à +1 par mise à jour : on reste dans cette limite
+      const meilleure = Math.min(Math.max(ancienneMeilleure, serie), ancienneMeilleure + 1);
+      return db.ref("eleves/" + uid).update({ streak: serie, bestStreak: meilleure, derniereActivite: aujourdhui })
+        .then(function() { eleve.streak = serie; eleve.bestStreak = meilleure; eleve.derniereActivite = aujourdhui; })
+        .catch(function(e) {
+          console.error("Mise à jour de la série :", e);
+          const a = $("avis-serie");
+          a.textContent = "⚠ Ta série n'a pas pu être enregistrée (" + (e.code || e.message || "erreur") + ").";
+          a.hidden = false;
+        });
+    }
+
+    function afficherProfil(eleve, uid) {
+      majSerie(eleve, uid).then(function() { dessinerProfil(eleve); });
+    }
+
+    function dessinerProfil(eleve) {
       $("card-chargement").hidden = true;
-      ["card-profil", "espace", "card-evaluations", "card-infos"].forEach(function(id) { $(id).hidden = false; });
+      ["card-profil", "espace"].forEach(function(id) { $(id).hidden = false; });
       filtrerMatieresEval(eleve.classe);
 
       const classe = String(eleve.classe || "").replace(/^(2nde|1re|Tle)([A-Z]+)$/, "$1 $2");
@@ -263,16 +305,47 @@
       gererEvaluations();
     }
 
+    let officielleActive = false;
     function gererEvaluations() {
       if (!db || !auth || !auth.currentUser) { messageEvaluation.textContent = "Connexion requise."; return; }
       db.ref("evaluations/config/evaluation_officielle_active").once("value")
         .then(function(snap) {
-          const active = snap && snap.val() === true;
-          btnEvaluationOfficielle.style.display = active ? "block" : "none";
-          messageEvaluation.textContent = active ? "L'évaluation officielle est activée." : "L'évaluation officielle n'est pas activée.";
+          officielleActive = snap && snap.val() === true;
+          messageEvaluation.textContent = officielleActive ? "L'évaluation officielle est activée." : "L'évaluation officielle n'est pas activée.";
+          majFeuille();
         })
         .catch(function() { messageEvaluation.textContent = "Impossible de vérifier."; });
     }
+
+    // Feuille commune (évaluations, devoirs, informations) : même présentation que le reste du profil
+    let modeFeuille = "", declencheur = null;
+    const voile = $("voile");
+    const TITRES = { eval: "Évaluations", devoirs: "Devoirs", infos: "Mes informations" };
+    function majFeuille() {
+      const ev = modeFeuille === "eval", dv = modeFeuille === "devoirs";
+      $("zone-matiere").hidden = !(ev || dv);
+      $("btn-evaluation-blanche").hidden = !ev;
+      btnEvaluationOfficielle.hidden = !(ev && officielleActive);
+      $("btn-devoirs").hidden = !dv;
+      messageEvaluation.hidden = !ev;
+      $("feuille-infos").hidden = modeFeuille !== "infos";
+    }
+    function ouvrirFeuille(mode, bouton) {
+      modeFeuille = mode; declencheur = bouton;
+      $("feuille-titre").textContent = TITRES[mode];
+      majFeuille(); voile.hidden = false; document.body.style.overflow = "hidden";
+      $("fermer-feuille").focus();
+    }
+    function fermerFeuille() {
+      voile.hidden = true; document.body.style.overflow = "";
+      if (declencheur) { declencheur.focus(); }
+    }
+    document.querySelectorAll("[data-feuille]").forEach(function(b) {
+      b.addEventListener("click", function() { ouvrirFeuille(b.dataset.feuille, b); });
+    });
+    $("fermer-feuille").addEventListener("click", fermerFeuille);
+    voile.addEventListener("click", function(e) { if (e.target === voile) { fermerFeuille(); } });
+    document.addEventListener("keydown", function(e) { if (e.key === "Escape" && !voile.hidden) { fermerFeuille(); } });
 
     function chargerProfil() {
       if (!firebase || !auth || !db) { afficherErreurChargement("Firebase non configuré."); return; }
@@ -294,7 +367,7 @@
         })
         .then(function(snapshot) {
           if (!snapshot || !snapshot.exists()) { afficherErreurChargement("Profil introuvable."); return; }
-          afficherProfil(snapshot.val());
+          afficherProfil(snapshot.val(), user.uid);
         })
         .catch(function(erreur) {
           if (erreur && erreur.message === "REDIRECT") return;

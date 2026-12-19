@@ -147,7 +147,15 @@
 
     let enCoursDeConnexion = false;
 
-    function afficherMessage(texte, type) {
+    // Déjà connecté ? Direction « Mon profil » (qui oriente aussi enseignants et administrateurs)
+(function () {
+  var annuler = firebase.auth().onAuthStateChanged(function (u) {
+    annuler();
+    if (u && !window.__connexionEnCours) { window.location.replace("profil.html"); }
+  });
+})();
+
+function afficherMessage(texte, type) {
       message.textContent = texte;
       message.className = texte ? (type === "success" ? "ok" : "err") : "";
     }
@@ -265,6 +273,7 @@
     });
 
     formulaire.addEventListener("submit", function(e) {
+  window.__connexionEnCours = true;
       e.preventDefault();
 
       if (enCoursDeConnexion) {
