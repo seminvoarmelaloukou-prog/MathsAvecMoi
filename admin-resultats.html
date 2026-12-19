@@ -274,6 +274,22 @@
       <p id="message-aucun-resultat" class="message" style="display: none;">Aucun résultat trouvé.</p>
     </section>
 
+    <section class="card" id="card-progression" style="display: none;">
+      <h2>Progression des élèves</h2>
+      <p>Points, série de jours et dernière activité. Les élèves inactifs depuis plus de 7 jours sont signalés.</p>
+      <div class="row">
+        <label for="prog-classe">Classe :</label>
+        <select id="prog-classe"><option value="">Toutes les classes</option></select>
+      </div>
+      <p id="prog-message" class="message"></p>
+      <div class="tableau-large">
+        <table id="table-prog">
+          <thead><tr><th>Élève</th><th>Classe</th><th>Points</th><th>Série</th><th>Meilleure</th><th>Dernière activité</th></tr></thead>
+          <tbody id="prog-corps"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="card" id="card-diagnostics" style="display: none;">
       <h2>Diagnostics (Mathématiques)</h2>
       <p>Test de positionnement : séquences à reprendre en priorité, et élèves qui ne l'ont pas encore passé.</p>
@@ -349,6 +365,7 @@
 
           cardResultats.style.display = "block";
           document.getElementById("card-diagnostics").style.display = "block";
+          document.getElementById("card-progression").style.display = "block";
           chargerDonnees();
         });
     }
@@ -438,6 +455,7 @@
           loaderTable.style.display = "none";
           afficherTableau(tousLesResultats);
           chargerDiagnostics();
+          afficherProgression();
         })
         .catch(function(erreur) {
           console.error("Erreur chargement résultats :", erreur);
@@ -637,6 +655,44 @@
           ajouterTexte(tr, "td", "Pas encore passé", "non-passe");
         }
         diagCorps.appendChild(tr);
+      });
+    }
+
+    // ---------- Progression des élèves (points, série, dernière activité) ----------
+    const progClasse = document.getElementById("prog-classe");
+    const progCorps = document.getElementById("prog-corps");
+    const progMessage = document.getElementById("prog-message");
+    Array.from(selectClasse.options).forEach(function(o) {
+      if (o.value) { progClasse.add(new Option(o.text, o.value)); }
+    });
+    progClasse.addEventListener("change", afficherProgression);
+
+    function afficherProgression() {
+      const cible = normClasse(progClasse.value);
+      const maintenant = new Date();
+      const liste = Object.keys(mapEleves).map(function(k) { return mapEleves[k]; })
+        .filter(function(e) { return !cible || normClasse(e.classe) === cible; })
+        .sort(function(a, b) { return Number(b.points || 0) - Number(a.points || 0); });
+      progMessage.className = "message";
+      progMessage.textContent = liste.length + " élève(s).";
+      progCorps.innerHTML = "";
+      liste.forEach(function(e) {
+        const tr = document.createElement("tr");
+        ajouterTexte(tr, "td", ((e.prenom || "") + " " + (e.nom || "")).trim() || "–");
+        ajouterTexte(tr, "td", e.classe || "–");
+        ajouterTexte(tr, "td", String(e.points || 0));
+        ajouterTexte(tr, "td", String(e.streak || 0) + " j");
+        ajouterTexte(tr, "td", String(e.bestStreak || 0) + " j");
+        let texte = "Jamais", inactif = true;
+        if (e.derniereActivite) {
+          const p = String(e.derniereActivite).split("-");
+          const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+          const jours = Math.floor((maintenant - d) / 86400000);
+          texte = d.toLocaleDateString("fr-FR");
+          inactif = jours > 7;
+        }
+        ajouterTexte(tr, "td", inactif ? texte + " ⚠" : texte, inactif ? "non-passe" : "");
+        progCorps.appendChild(tr);
       });
     }
 

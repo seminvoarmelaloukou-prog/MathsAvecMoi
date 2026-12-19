@@ -337,6 +337,25 @@
         </select>
       </div>
 
+      <div class="row">
+        <label for="select-diagnostic-active">Diagnostic :</label>
+        <select id="select-diagnostic-active">
+          <option value="true">Activé</option>
+          <option value="false">Désactivé</option>
+        </select>
+      </div>
+
+      <h3>Points du carnet</h3>
+      <div class="row">
+        <label for="input-points-eval">Points par bonne réponse (évaluations) :</label>
+        <input type="number" id="input-points-eval" min="0" max="10" step="1" style="width:90px">
+      </div>
+      <div class="row">
+        <label for="input-points-diag">Points par bonne réponse (diagnostic) :</label>
+        <input type="number" id="input-points-diag" min="0" max="10" step="1" style="width:90px">
+      </div>
+      <p>Les points d'une évaluation ou d'une séquence de diagnostic ne sont attribués qu'une seule fois par élève. Mettre 0 supprime les points.</p>
+
       <button id="btn-sauver-config">Sauvegarder</button>
       <p id="message-config" class="message"></p>
     </section>
@@ -537,6 +556,9 @@ Points : 2</pre>
     const selectOfficielleActive = document.getElementById("select-officielle-active");
     const selectBlancheActive = document.getElementById("select-blanche-active");
     const btnSauverConfig = document.getElementById("btn-sauver-config");
+    const selectDiagnosticActive = document.getElementById("select-diagnostic-active");
+    const inputPointsEval = document.getElementById("input-points-eval");
+    const inputPointsDiag = document.getElementById("input-points-diag");
     const messageConfig = document.getElementById("message-config");
 
     const selectType = document.getElementById("select-type");
@@ -679,6 +701,9 @@ Points : 2</pre>
           const blancheActive = data.blanche_active === true;
           selectOfficielleActive.value = officielleActive ? "true" : "false";
           selectBlancheActive.value = blancheActive ? "true" : "false";
+          selectDiagnosticActive.value = data.diagnostic_active === false ? "false" : "true";
+          inputPointsEval.value = typeof data.points_par_bonne_reponse === "number" ? data.points_par_bonne_reponse : 2;
+          inputPointsDiag.value = typeof data.points_diagnostic === "number" ? data.points_diagnostic : 1;
         })
         .catch(function(erreur) {
           console.error("Erreur lecture config évaluation :", erreur);
@@ -690,6 +715,12 @@ Points : 2</pre>
     function sauverConfig() {
       const officielleActive = selectOfficielleActive.value === "true";
       const blancheActive = selectBlancheActive.value === "true";
+      const borne = function(champ, defaut) {
+        const n = parseInt(champ.value, 10);
+        return isNaN(n) ? defaut : Math.max(0, Math.min(10, n));
+      };
+      const pointsEval = borne(inputPointsEval, 2), pointsDiag = borne(inputPointsDiag, 1);
+      inputPointsEval.value = pointsEval; inputPointsDiag.value = pointsDiag;
 
       messageConfig.textContent = "Sauvegarde en cours...";
       messageConfig.classList.remove("success", "error");
@@ -697,6 +728,9 @@ Points : 2</pre>
       db.ref("evaluations/config").update({
         officielle_active: officielleActive,
         blanche_active: blancheActive,
+        diagnostic_active: selectDiagnosticActive.value === "true",
+        points_par_bonne_reponse: pointsEval,
+        points_diagnostic: pointsDiag,
         evaluation_officielle_active: officielleActive // clé conservée pour compatibilité
       })
         .then(function() {

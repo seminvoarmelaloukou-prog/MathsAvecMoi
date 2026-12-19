@@ -635,13 +635,13 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     arreterChrono();
     if (window.CFMinuteur) { CFMinuteur.effacer(cleChrono()); }
 
-    var reponses = {}, score = 0, total = 0;
+    var reponses = {}, score = 0, total = 0, bonnes = 0;
     cles.forEach(function (key) {
       var q = questions[key];
       var coche = document.querySelector("input[name='question_" + key + "']:checked");
       var rep = coche ? parseInt(coche.value, 10) : -1;
       reponses[key] = rep;
-      if (rep === q.bonneReponse) { score += (q.points || 1); }
+      if (rep === q.bonneReponse) { score += (q.points || 1); bonnes++; }
       total += (q.points || 1);
     });
 
@@ -664,7 +664,12 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     $("btn-envoyer").disabled = true;
     dire(auto ? "Temps écoulé : envoi automatique de tes réponses..." : "Envoi en cours...", false);
 
-    var fin = function () { enCours = false; window.onbeforeunload = null; afficherResultat(score, total); };
+    var fin = function () {
+      enCours = false; window.onbeforeunload = null; afficherResultat(score, total);
+      crediterPoints(bonnes).then(function (g) {
+        if (g) { $("texte-resultat").textContent += " +" + g + " points ajoutés à ton carnet."; }
+      });
+    };
     var echec = function (e) {
       console.error("Erreur envoi :", e);
       envoiEnCours = false;
@@ -689,6 +694,22 @@ details.corrige>summary{cursor:pointer;min-height:48px;display:flex;align-items:
     } else {
       db.ref("evaluations_blanches/resultats/" + uid + "/eval_" + maintenant).set(resultat).then(fin).catch(echec);
     }
+  }
+
+  // Points par bonne réponse (réglés par l'administrateur, 2 par défaut), une seule fois par épreuve
+  function crediterPoints(bonnes) {
+    return db.ref("evaluations/config/points_par_bonne_reponse").once("value").then(function (sn) {
+      var taux = typeof sn.val() === "number" ? sn.val() : 2;
+      var gain = Math.min(100, bonnes * taux);
+      if (gain <= 0) { return 0; }
+      return db.ref("eleves/" + uid + "/evalsCredites/" + type + "_" + epreuveId)
+        .transaction(function (a) { return a === null ? true : undefined; })
+        .then(function (r) {
+          if (!r.committed) { return 0; }
+          return db.ref("eleves/" + uid + "/points").transaction(function (p) { return (Number(p) || 0) + gain; })
+            .then(function () { return gain; });
+        });
+    }).catch(function (e) { console.error("Points :", e); return 0; });
   }
 
   function afficherResultat(score, total) {
