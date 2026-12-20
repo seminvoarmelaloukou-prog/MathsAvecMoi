@@ -37,6 +37,26 @@
 .resume-seq.ok{border-left-color:#27ae60}.resume-seq.moyen{border-left-color:#f39c12}.resume-seq.faible{border-left-color:#c0392b}
 .resume-seq.verrou{border-style:dashed;color:var(--muted);opacity:.85}
 .resume-seq b{white-space:nowrap;font-size:.9rem}
+.bilan-hero{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.anneau{--p:0;--c:#c0392b;width:96px;height:96px;flex:none;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p) * 1%), var(--line) 0);display:grid;place-items:center}
+.anneau span{width:74px;height:74px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:800;font-size:1.25rem;color:var(--ink)}
+.bilan-hero h3{font-size:1.15rem;color:var(--ink);margin-bottom:4px}
+.bilan-hero p{color:var(--muted);line-height:1.5;font-size:.92rem}
+.sous-titre{font-size:1rem;font-weight:800;color:var(--ink);margin:16px 0 8px}
+.prio{border:2px solid var(--line);border-left-width:8px;border-radius:10px;padding:12px 14px;margin-bottom:10px;background:var(--card)}
+.prio.moyen{border-left-color:#f39c12}.prio.faible{border-left-color:#c0392b}
+.prio-haut{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prio-titre{font-weight:700;margin:6px 0 8px;line-height:1.35}
+.badge-seq{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--hl);color:var(--ink);font-weight:800;font-size:.78rem;white-space:nowrap}
+.barre-mini{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.barre-mini i{display:block;height:100%;border-radius:6px}
+.prio .btn{min-height:44px;padding:8px 16px;font-size:.95rem}
+.bilan-details{margin-top:12px;border:2px solid var(--line);border-radius:10px;background:var(--card)}
+.bilan-details summary{cursor:pointer;padding:12px 14px;font-weight:700;color:var(--ink);min-height:44px}
+.ligne-seq{display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-size:.92rem}
+.ligne-seq .titre{flex:1;min-width:0;line-height:1.3}
+.puce-pc{padding:2px 9px;border-radius:999px;color:#fff;font-weight:800;font-size:.78rem;white-space:nowrap}
+.puce-pc.ok{background:#2E7D32}.puce-pc.moyen{background:#C77700}.puce-pc.faible{background:#B3261E}
 </style>
 </head>
 <body>
@@ -95,33 +115,65 @@
     return slug + "/" + dossier + "/index.html";
   }
 
-  function afficherBilan(conteneur, lignes, date) {
+  function titreCourt(label) { var p = String(label || "").split(" — "); return p.length > 2 ? p.slice(2).join(" — ") : String(label || ""); }
+  function badgeSeq(cle) { return String(cle).replace(/^sa/, "SA").replace("_seq", " · S"); }
+  var COULEURS = { ok: "#27ae60", moyen: "#f39c12", faible: "#c0392b" };
+
+  // Bilan final : niveau global, priorités de révision, puis détail replié
+  function afficherBilan(conteneur, lignes) {
     conteneur.innerHTML = "";
-    conteneur.appendChild(el("h3", "", date ? "Dernier diagnostic (" + new Date(date).toLocaleDateString("fr-FR") + ")" : "Ton bilan"));
-    var aReviser = [];
+    var somme = 0, total = 0, n = { ok: 0, moyen: 0, faible: 0 };
+    lignes.forEach(function (l) { somme += l.score; total += l.total; n[statut(l.score, l.total)]++; });
+    var pc = total ? Math.round(100 * somme / total) : 0;
+
+    var hero = el("div", "bilan-hero");
+    var anneau = el("div", "anneau");
+    anneau.style.setProperty("--p", pc);
+    anneau.style.setProperty("--c", COULEURS[pc >= 70 ? "ok" : (pc >= 40 ? "moyen" : "faible")]);
+    anneau.appendChild(el("span", "", pc + " %"));
+    var texte = el("div");
+    texte.appendChild(el("h3", "", "Ton niveau global"));
+    texte.appendChild(el("p", "", "✅ " + n.ok + " maîtrisée(s) · 🟠 " + n.moyen + " en cours · 🔴 " + n.faible + " à réviser"));
+    hero.appendChild(anneau); hero.appendChild(texte);
+    conteneur.appendChild(hero);
+
+    var aTravailler = lignes.filter(function (l) { return statut(l.score, l.total) !== "ok"; })
+      .sort(function (a, b) { return (a.total ? a.score / a.total : 0) - (b.total ? b.score / b.total : 0); });
+    if (!aTravailler.length) {
+      conteneur.appendChild(el("p", "", "Bravo : toutes les séquences sont maîtrisées !"));
+    } else {
+      conteneur.appendChild(el("div", "sous-titre", "À réviser en priorité"));
+      aTravailler.slice(0, 3).forEach(function (l) {
+        var st = statut(l.score, l.total), r = l.total ? Math.round(100 * l.score / l.total) : 0;
+        var c = el("div", "prio " + st);
+        var haut = el("div", "prio-haut");
+        haut.appendChild(el("span", "badge-seq", badgeSeq(l.cle)));
+        haut.appendChild(el("b", "", l.score + "/" + l.total + " · " + r + " %"));
+        c.appendChild(haut);
+        c.appendChild(el("p", "prio-titre", titreCourt(l.label)));
+        var barre = el("div", "barre-mini"), rempli = el("i");
+        rempli.style.width = r + "%"; rempli.style.background = COULEURS[st];
+        barre.appendChild(rempli); c.appendChild(barre);
+        var a = el("a", "btn", "Réviser ce cours →"); a.href = lienCours();
+        c.appendChild(a);
+        conteneur.appendChild(c);
+      });
+    }
+
+    var det = el("details", "bilan-details");
+    det.appendChild(el("summary", "", "Voir toutes les séquences (" + lignes.length + ")"));
     lignes.forEach(function (l) {
-      var r = l.total ? l.score / l.total : 0;
-      var cls = r >= SEUIL_OK ? "ok" : (r >= SEUIL_MOYEN ? "moyen" : "faible");
-      var statut = cls === "ok" ? "✅ Maîtrisée" : (cls === "moyen" ? "🟠 En cours d'acquisition" : "🔴 À réviser");
-      var b = el("div", "ligne-bilan " + cls);
-      b.appendChild(el("b", "", l.label));
-      b.appendChild(el("span", "", statut + " — " + l.score + " / " + l.total + " (" + Math.round(r * 100) + " %)"));
-      if (cls !== "ok") {
-        aReviser.push(l.label);
-        b.appendChild(document.createElement("br"));
-        var a = el("a", "", "Réviser ce cours →");
-        a.href = lienCours();
-        b.appendChild(a);
-      }
-      conteneur.appendChild(b);
+      var st = statut(l.score, l.total), r = l.total ? Math.round(100 * l.score / l.total) : 0;
+      var ligne = el("div", "ligne-seq");
+      ligne.appendChild(el("span", "badge-seq", badgeSeq(l.cle)));
+      ligne.appendChild(el("span", "titre", titreCourt(l.label)));
+      ligne.appendChild(el("span", "puce-pc " + st, r + " %"));
+      det.appendChild(ligne);
     });
-    conteneur.appendChild(el("p", "", aReviser.length
-      ? "À travailler en priorité : " + aReviser.join(" ; ") + "."
-      : "Bravo : toutes les séquences sont maîtrisées !"));
+    conteneur.appendChild(det);
     conteneur.hidden = false;
   }
 
-  // Aide au dépannage : montre ce que la base contient pour cette classe (noms seulement, aucune donnée d'élève)
   function details(cls, data) {
     var lignes = ["Classe lue : « " + cls + " »", "Matière demandée : " + MATIERE];
     if (data) {
@@ -181,18 +233,19 @@
     var etape = -1;
     for (var i = 0; i < seqs.length; i++) { if (!termines[seqs[i].cle]) { etape = i; break; } }
     var faites = seqs.filter(function (s) { return termines[s.cle]; }).length;
-    $("progression").hidden = false;
+    $("progression").hidden = (etape === -1);
     $("progression-rempli").style.width = Math.round(100 * faites / seqs.length) + "%";
-    $("info").textContent = etape === -1 ? "Diagnostic terminé : voici ton bilan complet."
+    $("info").textContent = etape === -1 ? "Diagnostic terminé. Voici ton bilan."
       : "Séquence " + (etape + 1) + " sur " + seqs.length + ". Réponds sans chercher : ce test n'est pas noté. La séquence suivante s'ouvre quand tu valides celle-ci.";
     var m = $("message-etape"); m.textContent = message || ""; m.hidden = !message;
     $("bilan").hidden = true;
 
     seqs.forEach(function (s, i) {
       if (termines[s.cle]) {
+        if (etape === -1) { return; }
         var t = termines[s.cle], st = statut(t.score, t.total);
         var l = el("div", "resume-seq " + st);
-        l.appendChild(el("span", "", s.label));
+        l.appendChild(el("span", "", badgeSeq(s.cle) + " · " + titreCourt(s.label)));
         l.appendChild(el("b", "", TXT[st] + " · " + t.score + "/" + t.total));
         zone.appendChild(l);
       } else if (i === etape) {
@@ -203,12 +256,12 @@
         b.addEventListener("click", function () { valider(s, b); });
         act.appendChild(b); zone.appendChild(act);
       } else {
-        zone.appendChild(el("div", "resume-seq verrou", "🔒 " + s.label + " — s'ouvre après la séquence précédente"));
+        zone.appendChild(el("div", "resume-seq verrou", "🔒 " + badgeSeq(s.cle) + " · " + titreCourt(s.label)));
       }
     });
 
     if (etape === -1) {
-      afficherBilan($("bilan"), seqs.map(function (s) { return { label: s.label, score: termines[s.cle].score, total: termines[s.cle].total }; }));
+      afficherBilan($("bilan"), seqs.map(function (s) { return { cle: s.cle, label: s.label, score: termines[s.cle].score, total: termines[s.cle].total }; }));
       var r = el("button", "btn sec", "Refaire le diagnostic");
       r.type = "button";
       r.addEventListener("click", function () {
