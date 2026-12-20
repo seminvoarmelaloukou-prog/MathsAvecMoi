@@ -285,6 +285,8 @@ footer{background:#2c3e8c;color:#fff;text-align:center;padding:16px;font-size:.9
 // Utilisateur déjà connecté : direction « Mon profil » (qui oriente aussi enseignants et administrateurs).
 // Firebase n'est chargé que si une session récente existe : les nouveaux visiteurs ne téléchargent rien de plus.
 (function () {
+  // Arrivée depuis une autre page du site (bouton « Accueil », menu...) : on reste sur l'accueil
+  try { if (document.referrer && new URL(document.referrer).origin === location.origin) { return; } } catch (e) {}
   var derniere = 0;
   try { derniere = Number(localStorage.getItem("lastActivity")) || 0; } catch (e) {}
   if (!derniere || Date.now() - derniere > 5 * 3600 * 1000) { return; }

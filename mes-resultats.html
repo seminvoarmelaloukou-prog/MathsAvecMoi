@@ -171,9 +171,11 @@
       firebase.database().ref("diagnostics/" + userActuel.uid).once("value").then(function (snap) {
         var liste = [], data = (snap && snap.val()) || {};
         Object.keys(data).forEach(function (m) {
-          if (data[m] && data[m].sequences) { liste.push({ matiere: m, date: data[m].date, sequences: data[m].sequences }); }
+          if (data[m] && data[m].sequences) {
+            liste.push({ matiere: m, date: data[m].date, classe: data[m].classe, debut: Number(data[m].debut) || 0, sequences: data[m].sequences });
+          }
         });
-        return liste;
+        return Promise.all(liste.map(compterSequences)).then(function () { return liste; });
       }).catch(function (e) { console.error("Diagnostics :", e); return []; })
     ]).then(function (r) {
       tous = r[0].concat(r[1]);
@@ -341,6 +343,34 @@
     diagVisibles.forEach(afficherDiagnostic);
   }
 
+  // Nombre de séquences du diagnostic de la classe (pour savoir s'il est terminé)
+  function compterSequences(dg) {
+    var c = String(dg.classe || "");
+    var candidats = [c, c.replace(/^(2nde|1re|Tle)([A-Z]+)$/, "$1 $2"), c.replace(/-/g, ""), c.replace(/[\s-]+/g, ""), c.replace(/-/g, " ")]
+      .filter(function (x, i, a) { return x && a.indexOf(x) === i; });
+    var essai = function (i) {
+      if (i >= candidats.length) { return Promise.resolve(); }
+      return firebase.database().ref("evaluations/epreuves/" + candidats[i] + "/" + dg.matiere + "/diagnostic").once("value").then(function (sn) {
+        var v = sn.val();
+        if (!v) { return essai(i + 1); }
+        dg.total = Object.keys(v).filter(function (id) {
+          var q = (v[id] && v[id].questions) || {};
+          return Object.keys(q).some(function (k) { return q[k] && q[k].active !== false; });
+        }).length;
+      });
+    };
+    return essai(0).catch(function () {});
+  }
+
+  // Adresse du cours d'une séquence : la page de la classe s'ouvre directement dessus
+  function lienCoursDiag(dg, cle) {
+    var c = String(dg.classe || ""), D = { "6e": "6eme", "5e": "5eme", "4e": "4eme", "3e": "3eme" };
+    if (!c) { return "matieres.html"; }
+    var dossier = D[c] || c.replace(/^2de/, "2nde").replace(/[\s-]+/g, "");
+    var slug = dg.matiere === "Mathématiques" ? "maths" : cleMat(dg.matiere);
+    return slug + "/" + dossier + "/index.html?seq=" + encodeURIComponent(cle);
+  }
+
   // Carte « Diagnostic » d'une matière : un bilan par séquence
   function afficherDiagnostic(dg) {
     var nom = matiereDe({ matiere: dg.matiere });
@@ -352,6 +382,8 @@
     var cles = Object.keys(dg.sequences).sort();
     var statut = function (q) { var r = q.total ? q.score / q.total : 0; return r >= 0.7 ? "ok" : (r >= 0.4 ? "moyen" : "faible"); };
     var aReviser = cles.filter(function (c) { return statut(dg.sequences[c]) !== "ok"; }).length;
+    var faites = cles.filter(function (c) { return (Number(dg.sequences[c].date) || 0) >= dg.debut; }).length;
+    var termine = !dg.total || faites >= dg.total;
 
     var entete = document.createElement("div"); entete.className = "m-entete";
     var tuile = document.createElement("span"); tuile.className = "m-tuile"; tuile.textContent = info.court; tuile.setAttribute("aria-hidden", "true");
@@ -359,7 +391,7 @@
     var h2 = document.createElement("h2"); h2.textContent = "Diagnostic — " + nom;
     var meta = document.createElement("div"); meta.className = "m-meta";
     meta.textContent = (dg.date ? "Passé le " + new Date(dg.date).toLocaleDateString("fr-FR") + " · " : "") +
-      (aReviser ? aReviser + " séquence" + (aReviser > 1 ? "s" : "") + " à travailler" : "tout est maîtrisé");
+      (termine ? (aReviser ? aReviser + " séquence" + (aReviser > 1 ? "s" : "") + " à travailler" : "tout est maîtrisé") : "diagnostic non terminé : " + faites + " / " + dg.total + " séquences faites");
     bloc.appendChild(h2); bloc.appendChild(meta); entete.appendChild(tuile); entete.appendChild(bloc); carte.appendChild(entete);
 
     cles.forEach(function (c) {
@@ -370,8 +402,9 @@
       var sc = document.createElement("span"); sc.className = "score"; sc.textContent = q.score + " / " + q.total;
       haut.appendChild(t); haut.appendChild(sc);
       var bas = document.createElement("div"); bas.className = "bas";
-      var b = document.createElement("span"); b.className = "badge-diag " + st;
-      b.textContent = st === "ok" ? "Maîtrisée" : (st === "moyen" ? "En cours d’acquisition" : "À réviser");
+      var b = document.createElement(st === "ok" ? "span" : "a"); b.className = "badge-diag " + st;
+      b.textContent = st === "ok" ? "Maîtrisée" : (st === "moyen" ? "En cours d’acquisition · ouvrir le cours →" : "À réviser · ouvrir le cours →");
+      if (st !== "ok") { b.href = lienCoursDiag(dg, c); b.style.textDecoration = "none"; }
       bas.appendChild(b);
       ligne.appendChild(haut); ligne.appendChild(bas);
       var jauge = document.createElement("div"); jauge.className = "jauge";
@@ -382,7 +415,8 @@
     });
 
     var a = document.createElement("a");
-    a.href = "diagnostic.html?matiere=" + encodeURIComponent(nom); a.className = "btn"; a.textContent = "Refaire le diagnostic";
+    a.href = "diagnostic.html?matiere=" + encodeURIComponent(nom); a.className = "btn";
+    a.textContent = termine ? "Refaire le diagnostic" : "Continuer le diagnostic (" + faites + " / " + dg.total + ")";
     carte.appendChild(a);
     conteneur.appendChild(carte);
   }
