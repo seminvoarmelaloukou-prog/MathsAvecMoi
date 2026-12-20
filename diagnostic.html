@@ -83,6 +83,7 @@
     <div class="progression" id="progression" hidden><div class="progression-rempli" id="progression-rempli"></div></div>
   </section>
   <section id="message-etape" class="carte" hidden></section>
+  <section id="reprise" class="carte" hidden></section>
   <div id="questions"></div>
   <section id="bilan" class="carte" hidden></section>
   <div class="actions"><a href="profil.html" class="btn sec">← Retour à mon profil</a></div>
@@ -108,11 +109,11 @@
   }
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
 
-  function lienCours() {
+  function lienCours(cle) {
     var D = { "6e": "6eme", "5e": "5eme", "4e": "4eme", "3e": "3eme" };
     var dossier = D[classe] || classe.replace(/^2de/, "2nde").replace(/[\s-]+/g, "");
     var slug = MATIERE === "Mathématiques" ? "maths" : MATIERE.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
-    return slug + "/" + dossier + "/index.html";
+    return slug + "/" + dossier + "/index.html" + (cle ? "?seq=" + encodeURIComponent(cle) : "");
   }
 
   function titreCourt(label) { var p = String(label || "").split(" — "); return p.length > 2 ? p.slice(2).join(" — ") : String(label || ""); }
@@ -154,7 +155,7 @@
         var barre = el("div", "barre-mini"), rempli = el("i");
         rempli.style.width = r + "%"; rempli.style.background = COULEURS[st];
         barre.appendChild(rempli); c.appendChild(barre);
-        var a = el("a", "btn", "Réviser ce cours →"); a.href = lienCours();
+        var a = el("a", "btn", "Réviser cette séquence →"); a.href = lienCours(l.cle);
         c.appendChild(a);
         conteneur.appendChild(c);
       });
@@ -168,6 +169,12 @@
       ligne.appendChild(el("span", "badge-seq", badgeSeq(l.cle)));
       ligne.appendChild(el("span", "titre", titreCourt(l.label)));
       ligne.appendChild(el("span", "puce-pc " + st, r + " %"));
+      if (st !== "ok") {
+        var lr = el("a", "", "Réviser");
+        lr.href = lienCours(l.cle);
+        lr.style.cssText = "font-weight:700;white-space:nowrap";
+        ligne.appendChild(lr);
+      }
       det.appendChild(ligne);
     });
     conteneur.appendChild(det);
@@ -240,6 +247,17 @@
     var m = $("message-etape"); m.textContent = message || ""; m.hidden = !message;
     $("bilan").hidden = true;
 
+    var rep = $("reprise");
+    rep.innerHTML = "";
+    if (faites > 0 && etape !== -1) {
+      rep.appendChild(el("p", "", "Tu as déjà terminé " + faites + " séquence" + (faites > 1 ? "s" : "") + " sur " + seqs.length + ". Tu reprends ici, là où tu t'étais arrêté."));
+      var rb = el("button", "btn sec", "Tout recommencer depuis le début");
+      rb.type = "button";
+      rb.addEventListener("click", recommencer);
+      rep.appendChild(rb);
+      rep.hidden = false;
+    } else { rep.hidden = true; }
+
     seqs.forEach(function (s, i) {
       if (termines[s.cle]) {
         if (etape === -1) { return; }
@@ -264,11 +282,7 @@
       afficherBilan($("bilan"), seqs.map(function (s) { return { cle: s.cle, label: s.label, score: termines[s.cle].score, total: termines[s.cle].total }; }));
       var r = el("button", "btn sec", "Refaire le diagnostic");
       r.type = "button";
-      r.addEventListener("click", function () {
-        termines = {};
-        rendre("Nouvelle tentative : tes résultats seront remplacés séquence après séquence.");
-        window.scrollTo(0, 0);
-      });
+      r.addEventListener("click", recommencer);
       $("bilan").appendChild(r);
     }
   }
@@ -286,6 +300,17 @@
     }).catch(function (e) { console.error("Points du diagnostic :", e); return 0; });
   }
 
+  var debut = 0;   // début de la tentative en cours (les résultats plus anciens sont ignorés)
+  function recommencer() {
+    if (!confirm("Recommencer tout le diagnostic depuis la première séquence ? Tes résultats actuels seront remplacés au fur et à mesure.")) { return; }
+    debut = Date.now();
+    termines = {};
+    db.ref("diagnostics/" + uid + "/" + MATIERE).update({ debut: debut, date: debut, classe: classe })
+      .catch(function (e) { console.error("Nouvelle tentative :", e); });
+    rendre("Nouvelle tentative : reprends à la séquence 1.");
+    window.scrollTo(0, 0);
+  }
+
   function valider(s, bouton) {
     var score = 0, total = 0, manquantes = 0;
     s.questions.forEach(function (q) {
@@ -296,7 +321,7 @@
     if (manquantes && !confirm(manquantes + " question(s) sans réponse. Valider quand même cette séquence ?")) { return; }
     bouton.disabled = true;
     var maj = { date: Date.now(), classe: classe };
-    maj["sequences/" + s.cle] = { label: s.label, score: score, total: total };
+    maj["sequences/" + s.cle] = { label: s.label, score: score, total: total, date: Date.now() };
     var echec = false;
     db.ref("diagnostics/" + uid + "/" + MATIERE).update(maj)
       .catch(function (e) { console.error("Enregistrement du diagnostic :", e); echec = true; })
@@ -346,8 +371,12 @@
           .sort(function (a, b) { return a.cle < b.cle ? -1 : (a.cle > b.cle ? 1 : 0); });
         if (!seqs.length) { $("info").textContent = "Aucun diagnostic disponible pour « " + classe + " » en " + MATIERE + " pour le moment."; details(classe, data); return; }
         var sauve = r[1] && r[1].val && r[1].val();
+        debut = Number(sauve && sauve.debut) || 0;
         if (sauve && sauve.sequences) {
-          seqs.forEach(function (s) { var t = sauve.sequences[s.cle]; if (t && typeof t.score === "number") { termines[s.cle] = t; } });
+          seqs.forEach(function (s) {
+            var t = sauve.sequences[s.cle];
+            if (t && typeof t.score === "number" && (Number(t.date) || 0) >= debut) { termines[s.cle] = t; }
+          });
         }
         rendre();
       }).catch(function (e) {

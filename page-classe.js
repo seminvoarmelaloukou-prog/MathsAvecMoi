@@ -319,6 +319,7 @@
       sa.appendChild(el("summary", "", g.label));
       g.items.forEach(function (it) {
         var seq = el("details", "pc-seq");
+        seq.dataset.cle = it.key;
         seq.appendChild(el("summary", "", it.seq));
         seq.appendChild(fabriquerCorps(it));
         sa.appendChild(seq);
@@ -416,6 +417,26 @@
     return { pCours: pCours, pVideos: pVideos, etat: etat };
   }
 
+  // Lien direct vers une séquence : page?seq=sa1_seq3 ouvre la SA et la séquence, et fait défiler jusqu'à elle
+  var sequenceDemandeeFaite = false;
+  function ouvrirSequenceDemandee(zones) {
+    if (sequenceDemandeeFaite) { return; }
+    var m = /[?&]seq=([^&#]+)/.exec(window.location.search);
+    if (!m) { return; }
+    var cle = decodeURIComponent(m[1]), cible = null;
+    zones.pCours.querySelectorAll("details.pc-seq").forEach(function (d) { if (d.dataset.cle === cle) { cible = d; } });
+    if (!cible) { return; }
+    sequenceDemandeeFaite = true;
+    if (cible.parentNode && cible.parentNode.tagName === "DETAILS") { cible.parentNode.open = true; }
+    cible.open = true;
+    setTimeout(function () {
+      cible.scrollIntoView({ behavior: "smooth", block: "start" });
+      cible.style.transition = "box-shadow .4s";
+      cible.style.boxShadow = "0 0 0 4px #f39c12";
+      setTimeout(function () { cible.style.boxShadow = ""; }, 2500);
+    }, 150);
+  }
+
   function afficherDonnees(zones, cours, videos) {
     var items = {};
     function item(k) { return items[k] || (items[k] = { key: k }); }
@@ -443,6 +464,8 @@
 
     if (pourVideos.length) { remplir(zones.pVideos, pourVideos, corpsVideoSeul); }
     else { zones.pVideos.appendChild(el("p", "pc-info", "Les vidéos de " + PAGE.matiere + " pour la " + PAGE.classeNom + " seront bientôt disponibles.")); }
+
+    ouvrirSequenceDemandee(zones);
   }
 
   /* ------------------------------------------------------------------ */
