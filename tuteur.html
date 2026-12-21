@@ -100,6 +100,12 @@
   </header>
   <main>
     <a class="retour" href="profil.html">← Mon profil</a>
+    <section class="carte" id="carte-erreurs" hidden>
+      <h2>Tes erreurs à comprendre</h2>
+      <p class="description" id="titre-erreurs"></p>
+      <div id="liste-erreurs"></div>
+      <button type="button" class="btn" id="btn-expliquer" style="width:100%;margin-top:12px">Nora, explique-moi ces erreurs</button>
+    </section>
     <section class="carte" id="card-nora">
       <h2>🤖 Nora, ton tuteur IA</h2>
       <p class="description">Pose tes questions dans toutes tes matières, par écrit, en vocal ou avec la photo d'un exercice.</p>
@@ -501,6 +507,60 @@
     });
 
     
+    // ---- Erreurs du diagnostic : Nora les explique (page ouverte avec ?diag=sa1_seq3) ----
+    (function () {
+      var m = /[?&]diag=([^&#]+)/.exec(window.location.search);
+      if (!m) { return; }
+      var cle = decodeURIComponent(m[1]);
+      var mm = /[?&]matiere=([^&#]+)/.exec(window.location.search);
+      var matiere = mm ? decodeURIComponent(mm[1]) : "Mathématiques";
+      var carte = document.getElementById("carte-erreurs"), liste = document.getElementById("liste-erreurs");
+      var bouton = document.getElementById("btn-expliquer"), fait = false;
+
+      auth.onAuthStateChanged(function (u) {
+        if (!u || fait) { return; }
+        fait = true;
+        db.ref("diagnostics/" + u.uid + "/" + matiere + "/sequences/" + cle).once("value").then(function (sn) {
+          var s = sn.val();
+          carte.hidden = false;
+          if (!s || !s.erreurs || !s.erreurs.length) {
+            liste.textContent = "Aucune erreur enregistrée pour cette séquence. Pose ta question à Nora ci-dessous.";
+            bouton.hidden = true;
+            return;
+          }
+          var parts = String(s.label || "").split(" — ");
+          var titre = parts.length > 2 ? parts.slice(2).join(" — ") : String(s.label || cle);
+          document.getElementById("titre-erreurs").textContent = titre + " : " + s.score + " / " + s.total;
+          s.erreurs.forEach(function (e, i) {
+            var div = document.createElement("div");
+            div.style.cssText = "border-left:5px solid var(--ink);padding:4px 0 4px 12px;margin:10px 0;overflow-wrap:anywhere";
+            [["Question", e.q], ["Ta réponse", e.choisi || "pas de réponse"], ["Bonne réponse", e.bonne]].forEach(function (x) {
+              var p = document.createElement("p");
+              var b = document.createElement("strong"); b.textContent = x[0] + " : ";
+              p.appendChild(b); p.appendChild(document.createTextNode(x[1]));
+              div.appendChild(p);
+            });
+            liste.appendChild(div);
+          });
+          bouton.addEventListener("click", function () {
+            bouton.disabled = true;
+            var texte = "Je viens de faire un test sur « " + titre + " ». Voici mes erreurs :\n" +
+              s.erreurs.slice(0, 3).map(function (e, i) {
+                return (i + 1) + ") " + e.q + " | Ma réponse : " + (e.choisi || "aucune") + " | Bonne réponse : " + e.bonne;
+              }).join("\n") +
+              "\nExplique-moi pas à pas pourquoi je me suis trompé(e) et comment trouver la bonne réponse.";
+            ajouterMessageNora("eleve", "Nora, explique-moi mes erreurs en « " + titre + " ».", true);
+            repondreNora(texte.slice(0, 1100));
+            document.getElementById("card-nora").scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }).catch(function (e) {
+          console.error(e);
+          carte.hidden = false;
+          liste.textContent = "Impossible de charger tes erreurs pour le moment.";
+          bouton.hidden = true;
+        });
+      });
+    })();
   </script>
 </body>
 </html>

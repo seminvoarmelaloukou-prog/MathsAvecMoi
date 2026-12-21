@@ -406,6 +406,13 @@
       b.textContent = st === "ok" ? "Maîtrisée" : (st === "moyen" ? "En cours d’acquisition · ouvrir le cours →" : "À réviser · ouvrir le cours →");
       if (st !== "ok") { b.href = lienCoursDiag(dg, c); b.style.textDecoration = "none"; }
       bas.appendChild(b);
+      if (st !== "ok") {
+        var nr = document.createElement("a");
+        nr.href = "tuteur.html?diag=" + encodeURIComponent(c) + "&matiere=" + encodeURIComponent(dg.matiere);
+        nr.textContent = "💬 Nora m’explique mes erreurs";
+        nr.style.cssText = "margin-left:8px;font-weight:800;font-size:.85rem";
+        bas.appendChild(nr);
+      }
       ligne.appendChild(haut); ligne.appendChild(bas);
       var jauge = document.createElement("div"); jauge.className = "jauge";
       var rempli = document.createElement("div"); jauge.appendChild(rempli); ligne.appendChild(jauge);

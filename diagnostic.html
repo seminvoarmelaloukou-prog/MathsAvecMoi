@@ -116,6 +116,24 @@
     return slug + "/" + dossier + "/index.html" + (cle ? "?seq=" + encodeURIComponent(cle) : "");
   }
 
+  // Texte simple d'une question (fractions -> (a)/(b), exposants -> ^(n)) pour que Nora la comprenne
+  function mathTexte(n) {
+    if (n.nodeType === 3) { return n.nodeValue; }
+    var tag = n.nodeName.toLowerCase(), st = (n.getAttribute && n.getAttribute("style")) || "";
+    var interieur = Array.prototype.map.call(n.childNodes, mathTexte).join("");
+    if (tag === "sup") { return "^(" + interieur + ")"; }
+    if (tag === "sub") { return "_(" + interieur + ")"; }
+    if (tag === "br") { return " "; }
+    if (tag === "span" && /inline-block/.test(st) && n.children.length === 2) { return "(" + mathTexte(n.children[0]) + ")/(" + mathTexte(n.children[1]) + ")"; }
+    if (tag === "span" && /border-top/.test(st)) { return "(" + interieur + ")"; }
+    return interieur;
+  }
+  function brut(t, html) {
+    if (!html) { return String(t || ""); }
+    var doc = new DOMParser().parseFromString(String(t || ""), "text/html");
+    return mathTexte(doc.body).replace(/\s+/g, " ").trim();
+  }
+
   function titreCourt(label) { var p = String(label || "").split(" — "); return p.length > 2 ? p.slice(2).join(" — ") : String(label || ""); }
   function badgeSeq(cle) { return String(cle).replace(/^sa/, "SA").replace("_seq", " · S"); }
   var COULEURS = { ok: "#27ae60", moyen: "#f39c12", faible: "#c0392b" };
@@ -155,8 +173,13 @@
         var barre = el("div", "barre-mini"), rempli = el("i");
         rempli.style.width = r + "%"; rempli.style.background = COULEURS[st];
         barre.appendChild(rempli); c.appendChild(barre);
+        var acts = el("div");
+        acts.style.cssText = "display:flex;flex-wrap:wrap;gap:8px";
         var a = el("a", "btn", "Réviser cette séquence →"); a.href = lienCours(l.cle);
-        c.appendChild(a);
+        var an = el("a", "btn sec", "💬 Nora m'explique mes erreurs");
+        an.href = "tuteur.html?diag=" + encodeURIComponent(l.cle) + "&matiere=" + encodeURIComponent(MATIERE);
+        acts.appendChild(a); acts.appendChild(an);
+        c.appendChild(acts);
         conteneur.appendChild(c);
       });
     }
@@ -313,15 +336,26 @@
 
   function valider(s, bouton) {
     var score = 0, total = 0, manquantes = 0;
+    var erreurs = [];
     s.questions.forEach(function (q) {
       var pts = q.points || 1, coche = document.querySelector("input[name='q_" + q.uid + "']:checked");
       total += pts;
-      if (!coche) { manquantes++; } else if (parseInt(coche.value, 10) === q.bonneReponse) { score += pts; }
+      var juste = !!coche && parseInt(coche.value, 10) === q.bonneReponse;
+      if (!coche) { manquantes++; } else if (juste) { score += pts; }
+      if (!juste && typeof q.bonneReponse === "number" && erreurs.length < 5) {
+        erreurs.push({
+          q: brut(q.question, q.html).slice(0, 200),
+          choisi: coche ? brut(q.choix[parseInt(coche.value, 10)], q.html).slice(0, 80) : "",
+          bonne: brut(q.choix[q.bonneReponse], q.html).slice(0, 80)
+        });
+      }
     });
     if (manquantes && !confirm(manquantes + " question(s) sans réponse. Valider quand même cette séquence ?")) { return; }
     bouton.disabled = true;
     var maj = { date: Date.now(), classe: classe };
-    maj["sequences/" + s.cle] = { label: s.label, score: score, total: total, date: Date.now() };
+    var rec = { label: s.label, score: score, total: total, date: Date.now() };
+    if (erreurs.length) { rec.erreurs = erreurs; }
+    maj["sequences/" + s.cle] = rec;
     var echec = false;
     db.ref("diagnostics/" + uid + "/" + MATIERE).update(maj)
       .catch(function (e) { console.error("Enregistrement du diagnostic :", e); echec = true; })
