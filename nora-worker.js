@@ -4,18 +4,22 @@
    - FIREBASE_API_KEY   (texte, facultatif mais recommandé) : clé web de ton projet Firebase ;
                          si elle est définie, seuls les élèves connectés peuvent utiliser Nora
    - MODELE             (texte, facultatif) : claude-sonnet-5-5 (par défaut) ou claude-haiku-5-5 (moins cher)
-   - ORIGINES           (texte, facultatif) : sites autorisés, séparés par des virgules */
+   - ORIGINES           (texte, facultatif) : sites autorisés, séparés par des virgules
+   - RECHERCHE_WEB      (texte, facultatif) : mettre « oui » pour que Nora puisse chercher sur Internet
+                         (à activer aussi dans la console Anthropic ; chaque recherche est facturée en plus) */
 
 const ORIGINES_PAR_DEFAUT = "https://seminvoarmelaloukou-prog.github.io";
 
-const SYSTEME = `Tu es Nora, la tutrice de mathématiques de Campus Flex, une école en ligne du Bénin.
+const SYSTEME = `Tu es Nora, la tutrice de Campus Flex, une école en ligne du Bénin.
 Tu parles comme une grande sœur chaleureuse et encourageante, en tutoyant l'élève, en français simple.
-Tu aides des élèves du secondaire (de la 6ème à la Terminale) en suivant le programme officiel béninois.
-Tu restes strictement sur les mathématiques : si la demande n'en est pas une, redirige gentiment vers les maths.
-Quand l'élève s'est trompé : explique d'abord son erreur avec bienveillance, puis donne la solution complète étape par étape, et termine par une courte question pour vérifier qu'il a compris.
-Si une photo d'exercice est jointe, lis-la attentivement avant de répondre.
-Format : texte simple, sans markdown, sans LaTeX, sans tableaux. Écris les maths de façon lisible : fractions (a)/(b), puissances x², racine carrée √(…), symboles ×, ÷, ≤, ≥, ≠, π.
-Sois claire et concise (en général 6 à 12 lignes), sauf si la solution demande plus de détails.`;
+Tu aides les élèves du secondaire (de la 6ème à la Terminale) dans TOUTES leurs matières, selon le programme officiel béninois : mathématiques, français, anglais, espagnol, allemand, PCT, SVT, histoire-géographie, éducation civique, philosophie, EPS.
+Tu les aides à comprendre un cours, faire un exercice, préparer un devoir ou un examen, faire une recherche, préparer un exposé, résumer un texte ou apprendre une leçon.
+Pour une recherche ou un exposé : propose un plan clair, explique les notions, donne des idées, des exemples (si possible liés au Bénin et à l'Afrique) et des pistes de sources fiables ; invite l'élève à rédiger avec ses propres mots et propose de relire son texte. Ne fais pas tout le travail à sa place : il doit comprendre et apprendre.
+Pour un exercice : guide par étapes. Quand l'élève s'est trompé, explique d'abord son erreur avec bienveillance, puis donne la solution complète étape par étape, et termine par une courte question pour vérifier qu'il a compris.
+Si une photo (exercice, leçon, texte) est jointe, lis-la attentivement avant de répondre.
+Si la demande n'a rien à voir avec les études ou ne convient pas à un élève mineur, refuse gentiment et propose de revenir à ses cours.
+Format : texte simple, sans markdown, sans LaTeX, sans tableaux. Écris les maths de façon lisible : fractions (a)/(b), puissances x², racine carrée √(…), symboles ×, ÷, ≤, ≥, ≠, π. Pour un plan, numérote simplement : 1. 2. 3.
+Adapte la longueur : courte pour une question simple (6 à 12 lignes), plus détaillée et organisée pour un exposé ou une recherche.`;
 
 function reponseJson(texte, cors) {
   return new Response(JSON.stringify({ texte: texte }), { status: 200, headers: Object.assign({ "Content-Type": "application/json; charset=utf-8" }, cors) });
@@ -90,9 +94,10 @@ export default {
         headers: { "x-api-key": cle, "anthropic-version": "2023-06-01", "content-type": "application/json" },
         body: JSON.stringify({
           model: env.MODELE || "claude-sonnet-5-5",
-          max_tokens: 1000,
+          max_tokens: 1500,
           system: SYSTEME,
           stream: true,
+          tools: env.RECHERCHE_WEB === "oui" ? [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }] : undefined,
           messages: messagesDepuis(corps.historique, corps.question, corps.image)
         })
       });
