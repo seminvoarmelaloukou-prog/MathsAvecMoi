@@ -108,7 +108,7 @@
     </section>
     <section class="carte" id="card-nora">
       <h2>🤖 Nora, ton tuteur IA</h2>
-      <p class="description">Pose tes questions dans toutes tes matières, par écrit, en vocal ou avec la photo d'un exercice.</p>
+      <p class="description">Pose tes questions de mathématiques, par écrit, en vocal ou avec la photo d'un exercice.</p>
 
       <div class="nora-chat-container">
         <div class="nora-modes">
@@ -296,9 +296,12 @@
       };
 
       try {
+        // Jeton de connexion : le serveur ne répond qu'aux élèves connectés
+        let jeton = "";
+        try { jeton = await auth.currentUser.getIdToken(); } catch (e) {}
         const reponse = await fetch(NORA_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + jeton },
           body: JSON.stringify({
             question: question,
             historique: historique,
